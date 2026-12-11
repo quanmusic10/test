@@ -1,0 +1,2783 @@
+<!-- file: cung-dien.html -->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cung Điện Chưởng Môn • Đại Đạo Chi Thượng</title>
+  <link rel="icon" type="image/png" href="https://i.ibb.co/qLFHMS5Y/H-c-gi-m-t-gi-a-m-y-n-i-Photoroom.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="/_app.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <div id="app-sidebar-backdrop" class="dao-sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
+    <aside id="app-sidebar" class="dao-sidebar"></aside>
+
+    <div class="dao-main">
+      <header id="app-topbar" class="dao-topbar"></header>
+
+      <main class="dao-content space-y-6">
+        <div class="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto border-b border-[var(--border)] pb-3 sm:pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <!-- TAB QUẢN LÝ ĐỆ TỬ (CHỈ SUPER ADMIN) -->
+          <button onclick="switchAdminTab('users')" id="adm-tab-users" class="btn-dao btn-gold hidden">
+            <i class="fa-solid fa-users-gear"></i> Quản Lý Đệ Tử
+          </button>
+          
+          <!-- TAB TẠO ĐỀ (MẶC ĐỊNH CHO ADMIN) -->
+          <button onclick="switchAdminTab('exams')" id="adm-tab-exams" class="btn-dao btn-ghost">
+            <i class="fa-solid fa-hammer"></i> Tạo Đề & Quản Lý Đề
+          </button>
+          
+          <!-- TAB THÔNG BÁO -->
+          <button onclick="switchAdminTab('notices')" id="adm-tab-notices" class="btn-dao btn-ghost">
+            <i class="fa-solid fa-bullhorn"></i> Thông Báo
+          </button>
+          
+          <!-- TAB XẾP HẠNG (CHỈ SUPER ADMIN) -->
+          <button onclick="switchAdminTab('exam-ranking')" id="adm-tab-exam-ranking" class="btn-dao btn-ghost hidden">
+            <i class="fa-solid fa-ranking-star"></i> Xếp Hạng Đề Thi
+          </button>
+          
+          <!-- TAB HỘ SƠN TRẬN (CHỈ SUPER ADMIN) -->
+          <button onclick="switchAdminTab('security')" id="adm-tab-security" class="btn-dao btn-ghost hidden">
+            <i class="fa-solid fa-shield-halved"></i> Hộ Sơn Trận
+          </button>
+
+          <!-- TAB PHƯƠNG NGUYÊN (CHỈ SUPER ADMIN) -->
+          <button onclick="switchAdminTab('fangyuan')" id="adm-tab-fangyuan" class="btn-dao btn-ghost hidden">
+            <i class="fa-solid fa-scroll"></i> Phương Nguyên
+          </button>
+        </div>
+
+        <!-- PANEL 1: QUẢN LÝ ĐỆ TỬ (CHỈ SUPER ADMIN) -->
+        <section id="adm-panel-users" class="space-y-4 hidden">
+          <div class="dao-card p-4 md:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="font-serif-dao text-lg md:text-xl font-bold text-[var(--primary)]">Danh Bạ Đệ Tử</h2>
+                <p id="super-admin-hint" class="hidden text-xs text-emerald-700 font-semibold mt-0.5">
+                  <i class="fa-solid fa-crown text-amber-500 mr-1"></i>Bạn đang có quyền <strong>Super Admin</strong>: Có thể tùy ý chỉnh sửa EXP, Cảnh Giới, Linh Thạch và trao <strong>Lệnh Bài Thông Hành</strong> cho từng đệ tử.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" id="btn-filter-cloak-immune" onclick="toggleCloakImmuneUsersFilter()" class="btn-dao btn-ghost !py-1.5 !px-3 text-xs">
+                  <i class="fa-solid fa-id-badge"></i> <span id="cloak-filter-btn-text">Chỉ xem Lệnh Bài (0)</span>
+                </button>
+                <button type="button" id="btn-revoke-all-cloak" onclick="revokeAllCloakImmunity()" class="hidden btn-dao btn-crimson !py-1.5 !px-3 text-xs" title="Thu hồi Lệnh Bài Thông Hành của toàn bộ đệ tử (trừ Chưởng Môn)">
+                  <i class="fa-solid fa-ban"></i> Thu hồi Lệnh Bài toàn bộ
+                </button>
+                <button onclick="loadUsersList()" class="btn-dao btn-ghost !py-1.5 !px-3 text-xs">
+                  <i class="fa-solid fa-rotate"></i> Làm mới
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+              <div class="relative flex-1">
+                <i class="fa-solid fa-magnifying-glass text-xs text-gray-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="users-search-input" type="text" oninput="renderUsersTable()" class="dao-input !pl-8 !py-2 text-xs" placeholder="Tìm nhanh đệ tử theo Đạo hiệu hoặc Email..." />
+              </div>
+            </div>
+
+            <div id="users-mobile" class="md:hidden space-y-3"></div>
+
+            <div class="hidden md:block overflow-x-auto rounded-xl border border-[var(--border)] bg-white/80">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-[var(--primary-light)] text-xs uppercase text-[var(--primary)] border-b border-[var(--border)]">
+                  <tr>
+                    <th class="p-3.5">Đệ Tử</th>
+                    <th class="p-3.5">Cảnh Giới</th>
+                    <th class="p-3.5">Tu Vi / Linh Thạch</th>
+                    <th class="p-3.5">Trạng Thái</th>
+                    <th class="p-3.5 text-right">Quyền Hành</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody" class="divide-y divide-gray-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 2: TẠO ĐỀ & QUẢN LÝ ĐỀ -->
+        <section id="adm-panel-exams" class="space-y-6">
+          <div class="dao-card dao-card-gold p-6 space-y-5">
+            <h2 class="font-serif-dao text-xl font-bold text-[var(--primary)]">Khắc Trận Pháp Mới</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div><label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Tên Đề</label><input id="exam-title-input" type="text" class="dao-input" placeholder="VD: Thi thử TSA 2026 - Đề 01" /></div>
+              <div><label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Mã Đề</label><input id="exam-code-input" type="text" class="dao-input" placeholder="VD: TSA-01" /></div>
+              <div>
+                <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Loại Đề</label>
+                <select id="exam-type-input" class="dao-select" onchange="updatePrompt()">
+                  <option value="math">Toán Học</option>
+                  <option value="reading">Đọc Hiểu</option>
+                  <option value="science">Khoa Học</option>
+                </select>
+              </div>
+              <div><label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Thời Gian (Phút)</label><input id="exam-duration-input" type="number" value="60" class="dao-input" /></div>
+            </div>
+
+            <div class="rounded-xl border border-[var(--border)] bg-white/80 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-serif-dao text-sm font-bold text-[var(--primary)] flex items-center gap-2">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                  <span>Lệnh Chuyển Đổi Đề PDF Sang JSON Gemini • Prompt Sinh Đề</span>
+                </h3>
+                <div class="flex items-center gap-2">
+                  <button onclick="toggleGeminiPrompt()" id="btn-toggle-prompt" class="btn-dao btn-ghost !py-1.5 !px-3 text-xs">
+                    <i class="fa-solid fa-eye"></i> <span id="toggle-prompt-text">Hiện Prompt</span>
+                  </button>
+                  <button onclick="copyGeminiPrompt()" class="btn-dao btn-gold !py-1.5 !px-3 text-xs">
+                    <i class="fa-solid fa-copy"></i> Copy
+                  </button>
+                </div>
+              </div>
+              <p class="text-xs text-[var(--text-muted)]">
+                Copy prompt → gửi kèm file PDF cho <a href="https://gemini.google.com" target="_blank" class="text-[var(--primary)] font-bold underline">Gemini</a> → dán JSON vào ô bên dưới → bấm <strong>Khắc Đề</strong>.
+                <br><span class="text-emerald-700 font-semibold">Lưu ý:</span> Prompt sẽ <strong>tự động thay đổi</strong> tương ứng với "Loại Đề" bạn chọn ở trên.
+              </p>
+              <pre id="gemini-prompt-text" class="hidden p-4 rounded-lg bg-gray-900 text-[11px] text-emerald-300 font-mono whitespace-pre-wrap max-h-72 overflow-y-auto leading-relaxed"></pre>
+            </div>
+
+            <div class="field">
+              <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Nội Dung JSON</label>
+              <textarea id="exam-json-input" rows="8" class="dao-textarea font-mono text-xs" placeholder='{"title":"...","code":"...","type":"...","folder":"...","duration":60,"passages":[],"questions":[...]}'></textarea>
+            </div>
+
+            <div class="rounded-xl border border-[var(--border)] bg-white/80 p-4 space-y-2">
+              <h3 class="text-sm font-bold text-[var(--primary)] flex items-center gap-2">
+                <i class="fa-solid fa-image"></i>
+                <span>Bổ Sung Ảnh Thủ Công</span>
+              </h3>
+              <div class="text-xs text-[var(--text-muted)] leading-relaxed space-y-1">
+                <p><strong class="text-emerald-700">Ảnh câu hỏi:</strong> đặt tên theo số câu (VD: <code>1.png</code>, <code>5.jpg</code>) → gắn vào câu hỏi tương ứng.</p>
+                <p><strong class="text-emerald-700">Ảnh ngữ liệu (đọc hiểu/khoa học):</strong> đặt tên dạng <code>p{"{passage_id}"}_{"{img_id}"}.png</code> — VD <code>p1_1.png</code> = ảnh 1 của passage 1, <code>p2_1.png</code> = ảnh 1 của passage 2.</p>
+                <p class="text-amber-700">⚠️ Ảnh passage chỉ hiện ĐÚNG VỊ TRÍ khi content có placeholder <code>[IMG_1]</code>, <code>[IMG_2]</code>... Nếu không có placeholder, ảnh tự append cuối passage.</p>
+              </div>
+              <input type="file" id="manualImages" multiple accept="image/*"
+                class="w-full text-xs text-gray-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-[var(--primary-light)] file:text-[var(--primary)] file:font-bold file:cursor-pointer" />
+            </div>
+
+            <div class="flex justify-end">
+              <button id="btn-create-exam" onclick="createExamSubmit()" class="btn-dao btn-gold">
+                <i class="fa-solid fa-stamp"></i> Khắc Đề
+              </button>
+            </div>
+          </div>
+
+          <!-- GỘP ĐỀ HOÀN CHỈNH TSA (2 - 3 PHẦN) -->
+          <div class="dao-card p-6 space-y-5 border-2 border-amber-300/70 bg-amber-50/30">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-serif-dao text-xl font-bold text-[var(--primary)] flex items-center gap-2">
+                  <i class="fa-solid fa-layer-group text-amber-600"></i>
+                  <span>Gộp Đề Hoàn Chỉnh TSA (2 – 3 Phần)</span>
+                </h2>
+                <p class="text-xs text-[var(--text-muted)] mt-1">
+                  Chọn 2 hoặc 3 đề thành phần có sẵn để tạo 1 đề TSA hoàn chỉnh. Đệ tử bắt buộc làm lần lượt từ Toán học → Đọc hiểu → Khoa học.
+                </p>
+              </div>
+              <span id="combo-preview-summary" class="px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold">Đã chọn: 0 phần</span>
+            </div>
+
+            <!-- BỘ LỌC TRÁNH ĐỀ ĐÃ LÀM & TRỢ LÝ GỘP ĐỀ THÔNG MINH -->
+            <div class="rounded-xl border border-amber-300/80 bg-white/85 p-3.5 sm:p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" id="btn-combo-hide-done" onclick="toggleComboFilter('hideDone')" class="btn-dao btn-ghost !py-1.5 !px-3 text-xs" title="Ẩn các đề lẻ đã làm (tính cả đề con đã từng làm trong Đề Gộp)">
+                    <i class="fa-solid fa-filter"></i> <span id="lbl-combo-hide-done">Ẩn đề đã làm</span>
+                  </button>
+                  <button type="button" id="btn-combo-hide-bundled" onclick="toggleComboFilter('hideBundled')" class="btn-dao btn-ghost !py-1.5 !px-3 text-xs" title="Ẩn các đề lẻ đã từng được ghép vào một Đề Hoàn Chỉnh khác">
+                    <i class="fa-solid fa-link-slash"></i> <span>Ẩn đề đã thuộc Đề Gộp khác</span>
+                  </button>
+                  <button type="button" id="btn-combo-random-pick" onclick="pickRandomAvailableCombo()" class="btn-dao btn-gold !py-1.5 !px-3 text-xs" title="Tự động chọn ngẫu nhiên 1 Toán + 1 Đọc hiểu + 1 Khoa học theo bộ lọc hiện tại">
+                    <i class="fa-solid fa-dice"></i> <span>Bốc Ngẫu Nhiên 3 Phần</span>
+                  </button>
+                </div>
+                <div id="combo-avail-stats" class="text-[11px] font-bold text-amber-900 bg-amber-100/80 border border-amber-200 px-2.5 py-1 rounded-lg">
+                  Khả dụng: Toán 0 • Đọc hiểu 0 • Khoa học 0
+                </div>
+              </div>
+
+              <div id="combo-target-wrap" class="hidden pt-2 border-t border-amber-200/70 flex flex-col sm:flex-row sm:items-center gap-2">
+                <label for="combo-filter-target" class="text-xs font-bold text-[var(--primary)] shrink-0 flex items-center gap-1.5">
+                  <i class="fa-solid fa-user-check text-amber-600"></i>
+                  <span>Đối tượng kiểm tra "Đề đã làm":</span>
+                </label>
+                <select id="combo-filter-target" class="dao-select !py-1.5 text-xs sm:max-w-md" onchange="onComboFilterTargetChange(this.value)">
+                  <option value="me">Theo lịch sử làm bài của Tôi (Mặc định)</option>
+                  <option value="nobody">Đề mới 100% (Chưa có bất kỳ ai trong Tông Môn làm)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Tên Đề Hoàn Chỉnh</label>
+                <input id="combo-title-input" type="text" class="dao-input" placeholder="VD: Thi thử TSA 2027 Đợt 1 - Đề Hoàn Chỉnh 01" />
+              </div>
+              <div>
+                <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Mã Đề (tự gắn vào ngoặc cuối tên)</label>
+                <input id="combo-code-input" type="text" class="dao-input" placeholder="VD: AECK, TENSA..." />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="text-xs font-bold text-emerald-700 block mb-1"><i class="fa-solid fa-calculator mr-1"></i>Phần 1: Tư duy Toán học</label>
+                <select id="combo-math-select" class="dao-select text-xs" onchange="updateComboPreviewSummary()">
+                  <option value="">-- Không chọn phần này --</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-bold text-blue-700 block mb-1"><i class="fa-solid fa-book-open mr-1"></i>Phần 2: Tư duy Đọc hiểu</label>
+                <select id="combo-reading-select" class="dao-select text-xs" onchange="updateComboPreviewSummary()">
+                  <option value="">-- Không chọn phần này --</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs font-bold text-purple-700 block mb-1"><i class="fa-solid fa-atom mr-1"></i>Phần 3: Khoa học / Giải quyết vấn đề</label>
+                <select id="combo-science-select" class="dao-select text-xs" onchange="updateComboPreviewSummary()">
+                  <option value="">-- Không chọn phần này --</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button id="btn-create-combo" onclick="createComboExamSubmit()" class="btn-dao btn-gold">
+                <i class="fa-solid fa-object-group"></i> Gộp Thành Đề Hoàn Chỉnh
+              </button>
+            </div>
+          </div>
+
+          <div class="dao-card p-4 sm:p-6 space-y-4">
+            <h2 class="font-serif-dao text-lg sm:text-xl font-bold text-[var(--primary)]">Các Trận Pháp Hiện Có</h2>
+            <div id="admin-exams-mobile" class="md:hidden space-y-3"></div>
+            <div class="hidden md:block overflow-x-auto rounded-xl border border-[var(--border)] bg-white/80">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-[var(--primary-light)] text-xs uppercase text-[var(--primary)] border-b border-[var(--border)]">
+                  <tr>
+                    <th class="p-3.5">Mã Đề</th>
+                    <th class="p-3.5">Tên Đề</th>
+                    <th class="p-3.5 text-right">Hành Động</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-exams-tbody" class="divide-y divide-gray-200"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 3: THÔNG BÁO & BANNER SỰ KIỆN -->
+        <section id="adm-panel-notices" class="hidden space-y-6">
+          <div class="dao-card dao-card-gold p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-serif-dao text-xl font-bold text-[var(--primary)] flex items-center gap-2">
+                  <i class="fa-solid fa-crown text-amber-500"></i>
+                  <span>Thanh Sự Kiện Đỉnh Trang (Event Banner)</span>
+                </h2>
+                <p class="text-xs text-[var(--text-muted)] mt-0.5">Hiển thị nổi bật trên đầu toàn bộ các trang để phát động sự kiện đua chuỗi / thông báo nóng.</p>
+              </div>
+              <label class="inline-flex items-center gap-2 text-xs font-extrabold text-[var(--primary)] cursor-pointer select-none">
+                <input type="checkbox" id="evt-enabled" class="w-4 h-4 accent-[var(--primary)]" />
+                <span>Bật hiển thị Banner Sự Kiện</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
+              <div>
+                <label class="font-semibold text-[var(--text-muted)] block mb-1">Nhãn Huy Hiệu (Badge)</label>
+                <input id="evt-badge" type="text" class="dao-input !text-xs" placeholder="VD: ĐẶC QUYỀN TÔNG MÔN" />
+              </div>
+              <div>
+                <label class="font-semibold text-[var(--text-muted)] block mb-1">Nhãn Thời Gian / Phụ Chú</label>
+                <input id="evt-date" type="text" class="dao-input !text-xs" placeholder="VD: 📅 Trao thưởng 15/01" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="font-semibold text-[var(--text-muted)] block mb-1">Nội Dung Chính Sự Kiện</label>
+                <input id="evt-title" type="text" class="dao-input !text-xs" placeholder="VD: Giữ chuỗi 30 ngày tu luyện liên tiếp nhận 5.000 Linh Thạch!" />
+              </div>
+              <div>
+                <label class="font-semibold text-[var(--text-muted)] block mb-1">Chữ Trên Nút Hành Động (Để trống nếu ẩn nút)</label>
+                <input id="evt-cta-label" type="text" class="dao-input !text-xs" placeholder="VD: Vào Vạn Tinh Các" />
+              </div>
+              <div>
+                <label class="font-semibold text-[var(--text-muted)] block mb-1">Đường Dẫn Nút Hành Động</label>
+                <input id="evt-cta-url" type="text" class="dao-input !text-xs" placeholder="/van-tinh-cac.html hoặc https://..." />
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="button" onclick="saveAdminEventBanner()" class="btn-dao btn-gold text-xs"><i class="fa-solid fa-floppy-disk"></i> Lưu Banner Sự Kiện</button>
+            </div>
+          </div>
+
+          <div class="dao-card p-6 space-y-4">
+            <h2 class="font-serif-dao text-xl font-bold text-[var(--primary)]">Ban Bố Pháp Chỉ (Hiện trên Chuông Thông Báo & Sảnh Đề)</h2>
+            <div class="grid grid-cols-1 gap-4">
+              <input id="notice-content" type="text" class="dao-input" placeholder="Nhập nội dung pháp chỉ..." />
+            </div>
+            <button onclick="postNotice()" class="btn-dao btn-gold"><i class="fa-solid fa-paper-plane"></i> Phát Thông Báo</button>
+            <div id="notices-admin-list" class="space-y-2 pt-4"></div>
+          </div>
+        </section>
+
+        <!-- PANEL 4: XẾP HẠNG ĐỀ THI (CHỈ SUPER ADMIN) -->
+        <section id="adm-panel-exam-ranking" class="hidden space-y-6">
+          <div class="dao-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="font-serif-dao text-xl font-bold text-[var(--primary)]">Thiên Kiêu Bảng Theo Trận Pháp</h3>
+              <p class="text-xs text-[var(--text-muted)]">Chọn một đề thi để xem những đạo hữu đạt điểm Độ Kiếp cao nhất.</p>
+            </div>
+            <select id="exam-rank-select" class="dao-select sm:w-80" onchange="loadExamLeaderboard(this.value)"></select>
+          </div>
+
+          <div class="dao-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[460px] text-left text-sm">
+                <thead class="dao-rank-thead text-xs uppercase">
+                  <tr>
+                    <th class="p-4 w-20 text-center">Hạng</th>
+                    <th class="p-4">Đạo Hữu</th>
+                    <th class="p-4 text-center">Số Câu Đúng</th>
+                    <th class="p-4 text-right">Thời Gian Phá Trận</th>
+                  </tr>
+                </thead>
+                <tbody id="exam-rank-tbody" class="dao-rank-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 5: HỘ SƠN ĐẠI TRẬN (CHỈ SUPER ADMIN) -->
+        <section id="adm-panel-security" class="hidden space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="dao-card p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-serif-dao text-lg font-bold text-[var(--primary)]">Hộ Sơn Đại Trận (Ẩn Thế Bế Quan)</h3>
+                <span id="cloak-live-status-badge" class="px-3 py-1 rounded-full bg-gray-100 border border-gray-300 text-gray-700 text-xs font-bold">
+                  Đang kiểm tra...
+                </span>
+              </div>
+              <p class="text-xs text-[var(--text-muted)] leading-relaxed">
+                Khi khai mở Đại Trận Bế Quan, toàn bộ Sơn Môn &amp; pháp trận sẽ ẩn mình hoàn toàn (<code>404 Not Found</code>) trước người ngoài và đệ tử thường. Chỉ <strong>Chưởng Môn</strong> và các đệ tử nắm giữ <strong>Lệnh Bài Thông Hành</strong> mới có thể ra vào luyện đề.
+              </p>
+              <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50/85 border border-amber-200 text-xs">
+                <span class="font-semibold text-amber-900"><i class="fa-solid fa-id-badge mr-1.5 text-amber-600"></i>Đệ tử đang giữ Lệnh Bài:</span>
+                <strong id="cloak-immune-count-badge" class="font-mono text-amber-800">0 đệ tử</strong>
+              </div>
+              <div class="flex items-center gap-3 pt-1">
+                <button id="btn-cloak-open" onclick="setCloakMode('normal')" class="btn-dao btn-gold flex-1"><i class="fa-solid fa-door-open"></i> Mở Sơn Môn</button>
+                <button id="btn-cloak-enable" onclick="setCloakMode('clock')" class="btn-dao btn-crimson flex-1"><i class="fa-solid fa-shield-halved"></i> Khai Mở Đại Trận</button>
+              </div>
+            </div>
+            <div class="dao-card p-6 space-y-4">
+              <h3 class="font-serif-dao text-lg font-bold text-[var(--primary)]">Cấm Chế Thần Thức (Chống F12)</h3>
+              <p class="text-xs text-[var(--text-muted)] leading-relaxed">
+                Bật hoặc tắt cấm chế khóa phím tắt F12 / Chuột phải trên trình duyệt hiện tại của Chưởng Môn để tiện kiểm tra kỹ thuật khi cần.
+              </p>
+              <div class="pt-2">
+                <button onclick="toggleF12Protection()" id="btnToggleF12" class="btn-dao btn-ghost w-full">
+                  <i class="fa-solid fa-shield text-[var(--primary)]"></i> <span id="f12-status-text">Đang tải...</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- MẬT ĐẠO SƠN MÔN: ĐƯỜNG DẪN TIẾN VÀO KHI BẾ QUAN CHO ĐỆ TỬ CÓ LỆNH BÀI -->
+          <div class="dao-card dao-card-gold p-6 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1 max-w-2xl">
+                <h3 class="font-serif-dao text-lg font-bold text-[var(--primary)] flex items-center gap-2">
+                  <i class="fa-solid fa-scroll text-amber-600"></i>
+                  <span>Mật Đạo Sơn Môn — Đường Dẫn Tiến Vào Khi Đại Trận Đang Bế Quan</span>
+                </h3>
+                <p class="text-xs text-[var(--text-muted)] leading-relaxed">
+                  Gửi đường dẫn mật đạo này cho đệ tử đã được ban <strong>Lệnh Bài Thông Hành</strong> để họ đăng nhập khi đổi thiết bị hoặc hết phiên mà <strong>không cần tiết lộ Mật Ấn Tối Cao</strong>. Người lạ hoặc đệ tử không có Lệnh Bài dù biết mật đạo cũng bị Đại Trận chặn đứng &amp; phong ấn đăng ký.
+                </p>
+              </div>
+              <span id="cloak-gate-status-pill" class="px-3 py-1 rounded-full bg-gray-100 border border-gray-300 text-gray-600 text-xs font-bold">
+                Mật đạo: Đang đóng
+              </span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <input id="cloak-gate-url-input" type="text" readonly class="dao-input font-mono text-xs bg-white/90 flex-1" value="Chưa khai mở Mật Đạo Sơn Môn" />
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" onclick="copyCloakGateUrl()" class="btn-dao btn-gold !py-2 !px-3.5 text-xs">
+                  <i class="fa-solid fa-copy"></i> Sao Chép Mật Đạo
+                </button>
+                <button type="button" id="btn-toggle-cloak-gate" onclick="toggleCloakGate()" class="btn-dao btn-ghost !py-2 !px-3.5 text-xs">
+                  <i class="fa-solid fa-door-open"></i> Mở Mật Đạo
+                </button>
+                <button type="button" onclick="rotateCloakGateToken()" class="btn-dao btn-crimson !py-2 !px-3.5 text-xs" title="Khắc phù lục mật đạo mới và phế bỏ ngay đường dẫn cũ">
+                  <i class="fa-solid fa-arrows-rotate"></i> Đổi Phù Lục Mới
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 6: PHƯƠNG NGUYÊN - CỔ CHÂN NHÂN (CHỈ SUPER ADMIN) -->
+        <section id="adm-panel-fangyuan" class="hidden space-y-6">
+          <div class="dao-card dao-card-gold p-6 space-y-6">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-4">
+              <div class="space-y-1">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-[11px] font-extrabold uppercase tracking-wider">
+                  <i class="fa-solid fa-crown text-amber-600"></i>
+                  <span>Đặc Quyền Chí Tôn • Super Admin Only</span>
+                </div>
+                <h2 class="font-serif-dao text-xl font-bold text-[var(--primary)]">Cấu Hình Popup Phương Nguyên (Cổ Chân Nhân)</h2>
+                <p class="text-xs text-[var(--text-muted)] max-w-2xl">
+                  Quản lý trạng thái hiển thị nhân vật Phương Nguyên truyền động lực & cảnh cáo sự lười nhác. Mặc định đệ tử thường và Admin phụ không thể nhìn thấy hoặc tự bật tính năng này cho đến khi Super Admin mở cờ toàn hệ thống.
+                </p>
+              </div>
+              <span id="fy-admin-status-pill" class="px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-xs font-bold">Đang tải cấu hình...</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-white/85 border border-[var(--border)] flex items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="font-bold text-sm text-gray-800 flex items-center gap-2">
+                    <i class="fa-solid fa-user-shield text-[var(--primary)]"></i>
+                    <span>Hiển thị cho Super Admin</span>
+                  </div>
+                  <p class="text-xs text-gray-500 leading-relaxed">Bật hoặc tắt popup Phương Nguyên trên giao diện của riêng tài khoản Chí Tôn.</p>
+                </div>
+                <button type="button" id="fy-cfg-super-toggle" onclick="toggleFyAdminSwitch('super')" class="dao-switch" aria-label="Bật tắt cho Super Admin">
+                  <span class="dao-switch-knob"></span>
+                </button>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-white/85 border border-[var(--border)] flex items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="font-bold text-sm text-gray-800 flex items-center gap-2">
+                    <i class="fa-solid fa-globe text-emerald-600"></i>
+                    <span>Cho phép mọi người dùng</span>
+                  </div>
+                  <p class="text-xs text-gray-500 leading-relaxed">Khi bật, tất cả tài khoản học sinh & admin đều thấy popup Phương Nguyên theo dữ liệu học của họ.</p>
+                </div>
+                <button type="button" id="fy-cfg-all-toggle" onclick="toggleFyAdminSwitch('all')" class="dao-switch" aria-label="Cho phép mọi người dùng">
+                  <span class="dao-switch-knob"></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-white/85 border border-[var(--border)] space-y-3">
+              <div class="font-bold text-sm text-gray-800 flex items-center gap-2">
+                <i class="fa-solid fa-image text-[var(--primary)]"></i>
+                <span>Ảnh Chân Dung Phương Nguyên (Tùy chọn)</span>
+              </div>
+              <p class="text-xs text-gray-500">Để trống để dùng tranh thủy mặc mặc định, hoặc dán link <code>https://...</code> / tải ảnh từ máy tính lên.</p>
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <input id="fy-cfg-avatar-input" type="text" class="dao-input text-xs flex-1" placeholder="https://... (hoặc để trống dùng tranh mặc định)" />
+                <label class="btn-dao btn-ghost text-xs !py-2.5 !px-3.5 cursor-pointer shrink-0">
+                  <i class="fa-solid fa-upload"></i>
+                  <span>Tải ảnh lên</span>
+                  <input type="file" id="fy-cfg-avatar-file" accept="image/*" class="hidden" onchange="onUploadFyAvatarFile(this)" />
+                </label>
+                <button type="button" onclick="clearFyCustomAvatar()" class="btn-dao btn-ghost text-xs !py-2.5 !px-3 shrink-0">Mặc định</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap justify-end gap-3 pt-1">
+              <button type="button" onclick="saveFangYuanAdminConfig(true)" class="btn-dao btn-ghost text-xs">
+                <i class="fa-solid fa-eye"></i>
+                <span>Lưu & Xem Thử Popup Ngay</span>
+              </button>
+              <button type="button" id="btn-save-fy-cfg" onclick="saveFangYuanAdminConfig(false)" class="btn-dao btn-gold text-xs">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>Lưu Cấu Hình Phương Nguyên</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- KHẮC NGÔN TỪ PHƯƠNG NGUYÊN (GEMINI PROMPT -> JSON) -->
+          <div class="dao-card p-6 space-y-5">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-4">
+              <div class="space-y-1">
+                <h2 class="font-serif-dao text-xl font-bold text-[var(--primary)] flex items-center gap-2">
+                  <i class="fa-solid fa-scroll text-amber-600"></i>
+                  <span>Khắc Ngôn Từ Phương Nguyên (Truyền Động Lực & Chửi Rủa Sự Lười Nhác)</span>
+                </h2>
+                <p class="text-xs text-[var(--text-muted)] max-w-2xl">
+                  Chọn ngữ cảnh & mức độ gay gắt → Copy Prompt gửi cho Gemini để sinh câu thoại chuẩn tâm lý Cổ Chân Nhân → Dán JSON vào ô bên dưới để nạp vào kho câu thoại của hệ thống.
+                </p>
+              </div>
+              <span id="fy-quotes-count-pill" class="px-3 py-1 rounded-full bg-[var(--primary-light)] border border-[var(--border)] text-[var(--primary)] text-xs font-extrabold">Kho bổ sung: 0 câu</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Ngữ Cảnh Học Tập Cần Tạo</label>
+                <select id="fy-prompt-cat" class="dao-select text-xs" onchange="updateFyGeminiPrompt()">
+                  <option value="all_mix">Trọn bộ đủ 7 trạng thái học tập (Khuyên dùng)</option>
+                  <option value="universal">Chửi rủa lười nhác & Truyền động lực chung (universal)</option>
+                  <option value="no_exam">Kẻ hèn nhát chưa dám làm đề nào (no_exam)</option>
+                  <option value="lazy_days">Kẻ bỏ bê nhiều ngày không động vào đề (lazy_days)</option>
+                  <option value="heavy_mistakes">Kẻ làm ẩu, sai nhiều Tâm Ma không chịu sửa (heavy_mistakes)</option>
+                  <option value="no_today">Kẻ trì hoãn hôm nay chưa học / đứt chuỗi (no_today)</option>
+                  <option value="need_breakthrough">Kẻ điểm trung bình, an phận tầm thường (need_breakthrough)</option>
+                  <option value="strong_mind">Kẻ đang điểm cao, răn đe chớ tự mãn (strong_mind)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Sắc Thái & Độ Gay Gắt</label>
+                <select id="fy-prompt-tone" class="dao-select text-xs" onchange="updateFyGeminiPrompt()">
+                  <option value="balanced">Chuẩn Nguyên Tác — Sắc lạnh, tàn khốc & thức tỉnh nghị lực</option>
+                  <option value="harsh">Cực Gắt — Chửi thẳng mặt sự lười biếng, yếu đuối, ngụy biện</option>
+                  <option value="philosophical">Triết Lý Ma Đạo — Tĩnh như cổ giếng, nhân sinh quan 500 năm</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Số Lượng Câu Muốn Tạo</label>
+                <select id="fy-prompt-count" class="dao-select text-xs" onchange="updateFyGeminiPrompt()">
+                  <option value="10">10 câu thoại</option>
+                  <option value="15" selected>15 câu thoại</option>
+                  <option value="25">25 câu thoại</option>
+                  <option value="40">40 câu thoại</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-[var(--border)] bg-white/80 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-serif-dao text-sm font-bold text-[var(--primary)] flex items-center gap-2">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                  <span>Lệnh Tạo Câu Thoại Phương Nguyên Gửi Gemini • Đọc Sâu Tính Cách Cổ Chân Nhân</span>
+                </h3>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="toggleFyGeminiPrompt()" id="btn-toggle-fy-prompt" class="btn-dao btn-ghost !py-1.5 !px-3 text-xs">
+                    <i class="fa-solid fa-eye"></i> <span id="toggle-fy-prompt-text">Hiện Prompt</span>
+                  </button>
+                  <button type="button" onclick="copyFyGeminiPrompt()" class="btn-dao btn-gold !py-1.5 !px-3 text-xs">
+                    <i class="fa-solid fa-copy"></i> Copy Prompt
+                  </button>
+                </div>
+              </div>
+              <p class="text-xs text-[var(--text-muted)] leading-relaxed">
+                Copy prompt → gửi cho <a href="https://gemini.google.com" target="_blank" class="text-[var(--primary)] font-bold underline">Gemini</a> (hoặc ChatGPT) → copy khối JSON kết quả dán vào ô dưới → bấm <strong>Khắc Ngôn Từ</strong>.
+                <br><span class="text-emerald-700 font-semibold">Tự động hóa:</span> Nội dung Prompt tự động cập nhật theo <em>Ngữ cảnh</em>, <em>Sắc thái</em> và <em>Số lượng câu</em> bạn chọn ở trên.
+              </p>
+              <pre id="fy-gemini-prompt-text" class="hidden p-4 rounded-lg bg-gray-900 text-[11px] text-emerald-300 font-mono whitespace-pre-wrap max-h-80 overflow-y-auto leading-relaxed"></pre>
+            </div>
+
+            <div class="field space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-xs text-[var(--text-muted)] font-semibold">Nội Dung JSON Câu Thoại Từ Gemini</label>
+                <span class="text-[11px] text-[var(--text-muted)]">Hỗ trợ dán trực tiếp cả khối <code>```json ... ```</code> hoặc mảng <code>[...]</code></span>
+              </div>
+              <textarea id="fy-quotes-json-input" rows="7" class="dao-textarea font-mono text-xs" placeholder='{"quotes":[{"category":"lazy_days","quote":"Đã bao ngày ngươi không chạm vào một đề khảo thí...","sub":"Cầm bút lên và nghiền nát sự trì hoãn ngay lúc này!"}]}'></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <label class="inline-flex items-center gap-2 text-xs text-[var(--text-muted)] cursor-pointer select-none">
+                <input type="checkbox" id="fy-quotes-replace-mode" class="rounded border-gray-300 text-[var(--primary)] focus:ring-[var(--primary)]" />
+                <span>Ghi đè thay thế toàn bộ kho câu thoại bổ sung cũ (mặc định: cộng dồn thêm mới, tự lọc trùng)</span>
+              </label>
+              <button type="button" id="btn-import-fy-quotes" onclick="importFyQuotesSubmit()" class="btn-dao btn-gold text-xs">
+                <i class="fa-solid fa-stamp"></i>
+                <span>Khắc Ngôn Từ Vào Kho</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- DANH SÁCH CÂU THOẠI ĐÃ THÊM -->
+          <div class="dao-card p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-serif-dao text-lg font-bold text-[var(--primary)]">Kho Câu Thoại Phương Nguyên Đã Khắc Thêm</h3>
+                <p class="text-xs text-[var(--text-muted)]">Các câu thoại này được ghép trực tiếp vào đúng trạng thái học tập của người dùng cùng với kho câu gốc.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="fy-quotes-filter-cat" class="dao-select !py-1.5 !px-3 text-xs w-auto" onchange="renderCustomFyQuotesList()">
+                  <option value="all">Tất cả phân loại</option>
+                  <option value="universal">Dùng chung (universal)</option>
+                  <option value="no_exam">Chưa làm bài (no_exam)</option>
+                  <option value="lazy_days">Bỏ bê nhiều ngày (lazy_days)</option>
+                  <option value="heavy_mistakes">Tâm ma nặng (heavy_mistakes)</option>
+                  <option value="no_today">Hôm nay chưa luyện (no_today)</option>
+                  <option value="need_breakthrough">Cần bứt phá (need_breakthrough)</option>
+                  <option value="strong_mind">Đạo tâm vững chãi (strong_mind)</option>
+                </select>
+                <button type="button" id="btn-clear-fy-quotes" onclick="clearAllCustomFyQuotes()" class="btn-dao btn-ghost text-xs !py-1.5 !px-3 text-red-600 hover:border-red-400">
+                  <i class="fa-solid fa-trash-can"></i>
+                  <span>Xóa Hết Kho Bổ Sung</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="fy-custom-quotes-list" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL 1: SUPER ADMIN CHỈNH SỬA TU VI -->
+  <div id="modal-super-user" class="dao-modal-backdrop">
+    <div class="dao-modal max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <h3 class="font-serif-dao text-lg font-bold text-[var(--primary)] flex items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Chỉnh Sửa Tu Vi & Linh Thạch</span>
+        </h3>
+        <button onclick="closeSuperUserModal()" class="text-gray-400 hover:text-gray-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Đệ Tử</label>
+          <input id="su-email" type="text" class="dao-input bg-gray-100" readonly />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Linh Lực (EXP)</label>
+            <input id="su-exp" type="number" min="0" class="dao-input font-mono font-bold" placeholder="VD: 5000" />
+          </div>
+          <div>
+            <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Linh Thạch</label>
+            <input id="su-stones" type="number" min="0" class="dao-input font-mono font-bold" placeholder="VD: 10000" />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Chế độ Cảnh Giới</label>
+          <select id="su-realm-select" class="dao-select" onchange="onRealmSelectChange(this.value)">
+            <option value="AUTO">-- Tự động tính theo EXP --</option>
+            <option value="Phàm Nhân Nhập Đạo">1. Phàm Nhân Nhập Đạo (0 EXP)</option>
+            <option value="Linh Thai Cảnh">2. Linh Thai Cảnh (4.000 EXP)</option>
+            <option value="Ngũ Diệu Cảnh">3. Ngũ Diệu Cảnh (8.000 EXP)</option>
+            <option value="Lục Hợp Cảnh">4. Lục Hợp Cảnh (12.000 EXP)</option>
+            <option value="Thất Tinh Cảnh">5. Thất Tinh Cảnh (16.000 EXP)</option>
+            <option value="Thiên Nhân Cảnh">6. Thiên Nhân Cảnh (20.000 EXP)</option>
+            <option value="Sinh Tử Cảnh">7. Sinh Tử Cảnh (24.000 EXP)</option>
+            <option value="Thần Kiều Cảnh">8. Thần Kiều Cảnh (28.000 EXP)</option>
+            <option value="Chân Thần Thiên Cung">9. Chân Thần Thiên Cung (32.000 EXP)</option>
+            <option value="Dao Đài Cảnh">10. Dao Đài Cảnh (36.000 EXP)</option>
+            <option value="Trảm Thần Đài">11. Trảm Thần Đài (40.000 EXP)</option>
+            <option value="Ngọc Kinh Cảnh">12. Ngọc Kinh Cảnh (44.000 EXP)</option>
+            <option value="Lăng Tiêu Cảnh">13. Lăng Tiêu Cảnh (48.000 EXP)</option>
+            <option value="Đế Tọa Cảnh">14. Đế Tọa Cảnh (52.000 EXP)</option>
+            <option value="Đại Đạo Chi Thượng">15. Đại Đạo Chi Thượng (56.000 EXP)</option>
+            <option value="CUSTOM">✦ Tự nhập danh hiệu Cảnh Giới riêng...</option>
+          </select>
+        </div>
+
+        <div id="su-custom-realm-wrap" class="hidden">
+          <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Danh hiệu Cảnh Giới tùy chỉnh</label>
+          <input id="su-custom-realm" type="text" class="dao-input" placeholder="VD: Thái Thượng Trưởng Lão" />
+        </div>
+
+        <div id="su-cloak-wrap" class="pt-1">
+          <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-amber-50/80 border border-amber-200 cursor-pointer select-none">
+            <div class="space-y-0.5">
+              <div class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-id-badge text-amber-600"></i>
+                <span>Trao Lệnh Bài Thông Hành</span>
+              </div>
+              <div class="text-[11px] text-amber-800/85">Cho phép đệ tử này tự do tiến vào Sơn Môn luyện đề ngay cả khi Hộ Sơn Đại Trận đang bế quan ẩn thế.</div>
+            </div>
+            <input type="checkbox" id="su-cloak-immune" class="w-4 h-4 accent-amber-600 shrink-0" />
+          </label>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-[var(--border)]">
+        <button onclick="closeSuperUserModal()" class="btn-dao btn-ghost">Hủy</button>
+        <button onclick="saveSuperUserSubmit()" id="btn-save-su" class="btn-dao btn-gold">
+          <i class="fa-solid fa-check"></i> Lưu Thay Đổi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ĐỔI TÊN ĐỀ -->
+  <div id="modal-rename-exam" class="dao-modal-backdrop">
+    <div class="dao-modal max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <h3 class="font-serif-dao text-lg font-bold text-[var(--primary)] flex items-center gap-2">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span>Tùy Chỉnh Tên Đề Thi</span>
+        </h3>
+        <button onclick="closeRenameExamModal()" class="text-gray-400 hover:text-gray-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <input id="rn-exam-id" type="hidden" />
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Mã Hiển Thị</label>
+          <input id="rn-exam-code" type="text" class="dao-input font-mono" placeholder="VD: TSA-01" />
+        </div>
+        <div>
+          <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Tên Đề Thi Mới</label>
+          <input id="rn-exam-title" type="text" class="dao-input font-bold" placeholder="Nhập tên đề mới..." />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-[var(--border)]">
+        <button onclick="closeRenameExamModal()" class="btn-dao btn-ghost">Hủy</button>
+        <button onclick="submitRenameExam()" id="btn-save-rename" class="btn-dao btn-gold">
+          <i class="fa-solid fa-check"></i> Lưu Tên Mới
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: SỬA THỜI GIAN ĐỀ -->
+  <div id="modal-edit-duration" class="dao-modal-backdrop">
+    <div class="dao-modal max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <h3 class="font-serif-dao text-lg font-bold text-[var(--primary)] flex items-center gap-2">
+          <i class="fa-solid fa-clock"></i>
+          <span>Chỉnh Sửa Thời Gian</span>
+        </h3>
+        <button onclick="closeEditDurationModal()" class="text-gray-400 hover:text-gray-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <input id="ed-exam-id" type="hidden" />
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Tên Đề</label>
+          <input id="ed-exam-title" type="text" class="dao-input bg-gray-100" readonly />
+        </div>
+        <div>
+          <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Thời Gian (Phút)</label>
+          <input id="ed-exam-duration" type="number" class="dao-input font-mono font-bold" min="1" placeholder="VD: 60" />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-[var(--border)]">
+        <button onclick="closeEditDurationModal()" class="btn-dao btn-ghost">Hủy</button>
+        <button onclick="submitEditDuration()" id="btn-save-duration" class="btn-dao btn-gold">
+          <i class="fa-solid fa-check"></i> Lưu Thay Đổi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: ĐỔI MẬT KHẨU ĐỆ TỬ (KHÔNG CẦN MK CŨ) -->
+  <div id="modal-reset-password" class="dao-modal-backdrop">
+    <div class="dao-modal max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <h3 class="font-serif-dao text-lg font-bold text-[var(--primary)] flex items-center gap-2">
+          <i class="fa-solid fa-key"></i>
+          <span>Đổi Mật Khẩu Đệ Tử</span>
+        </h3>
+        <button onclick="closeResetPasswordModal()" class="text-gray-400 hover:text-gray-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Đệ Tử</label>
+          <input id="rp-email" type="text" class="dao-input bg-gray-100" readonly />
+        </div>
+        <div>
+          <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Mật khẩu mới</label>
+          <div class="relative">
+            <input id="rp-new-pass" type="password" class="dao-input pr-10" placeholder="Ít nhất 6 ký tự..." minlength="6" />
+            <button type="button" onclick="toggleResetPassVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700" title="Hiện/Ẩn mật khẩu">
+              <i id="rp-eye-icon" class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Xác nhận mật khẩu mới</label>
+          <input id="rp-confirm-pass" type="password" class="dao-input" placeholder="Nhập lại mật khẩu mới..." minlength="6" />
+        </div>
+        <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+          <i class="fa-solid fa-circle-info mr-1"></i>Đổi mật khẩu sẽ tự động đăng xuất các phiên đăng nhập cũ của đệ tử này.
+        </p>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-[var(--border)]">
+        <button onclick="closeResetPasswordModal()" class="btn-dao btn-ghost">Hủy</button>
+        <button onclick="submitResetPassword()" id="btn-save-rp" class="btn-dao btn-gold">
+          <i class="fa-solid fa-check"></i> Đặt Lại Mật Khẩu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/_app.js"></script>
+  <script>
+    let allUsers = [];
+    let isSuperAdminUser = false;
+    let loadedAdminExams = [];
+
+    const PROMPTS = {
+      math: `Bạn là một hệ thống bóc tách dữ liệu Đề thi TSA (Đánh giá Tư duy) chuyên nghiệp và là một Chuyên gia Giải toán. Nhiệm vụ của bạn là đọc file PDF đề thi được đính kèm, trích xuất toàn bộ câu hỏi, tự giải toán và trả về kết quả dưới dạng MỘT KHỐI JSON DUY NHẤT tuân thủ nghiêm ngặt cấu trúc Schema dưới đây.
+
+### 1. CẤU TRÚC JSON BẮT BUỘC (SCHEMA):
+{
+  "title": "Tên đề thi (trích xuất từ tiêu đề file PDF)",
+  "code": "Mã đề (ví dụ: TDU8, nếu không có thì tự đặt theo tên file)",
+  "type": "math",
+  "folder": "Đợt 1 - Luyện Đề Tinh Hoa",
+  "duration": 60,
+  "passages": [],
+  "questions": [
+    {
+      "question_number": 1,
+      "passage_id": null,
+      "question_type": "mcq | multi_select | true_false | drag_drop | short_answer",
+      "stem_latex": "Nội dung câu hỏi...",
+      "pdf_page": 1,
+      "figure_bbox": [ymin, xmin, ymax, xmax] hoặc null,
+      "options_json": {
+        "choices": [],
+        "statements": [],
+        "draggables": []
+      },
+      "correct_answer_json": ...,
+      "solution_latex": "Lời giải... **Kết luận:** ..."
+    }
+  ]
+}
+
+### 2. QUY TẮC PHÂN BIỆT LOẠI ĐỀ (type):
+- "math": Đề Tư duy Toán học. "passages" để [] và mọi câu có "passage_id": null.
+
+### 3. QUY TẮC PHÂN LOẠI VÀ XỬ LÝ 5 DẠNG CÂU HỎI CHUẨN TSA:
+A1. Trắc nghiệm chọn 1 đáp án ("question_type": "mcq")
+- "options_json.choices": Mảng chứa 4 phương án, giữ nguyên tiền tố. VD: ["A. $x = 1$", "B. $x = 2$"].
+- "correct_answer_json": Chuỗi in hoa "A"/"B"/"C"/"D".
+
+A2. Trắc nghiệm chọn NHIỀU đáp án ("question_type": "multi_select")
+- Dùng khi đề yêu cầu chọn 2 hoặc nhiều phương án đúng (VD: "Chọn HAI phương án").
+- "options_json.choices": Mảng các phương án A, B, C, D...
+- "correct_answer_json": Mảng các chữ cái in hoa đúng theo thứ tự bảng chữ cái. VD: ["A", "C"].
+
+B. Đúng / Sai ("question_type": "true_false")
+- "options_json.statements": Mảng chứa các mệnh đề. VD: ["a) Hàm số đồng biến...", "b) Đồ thị có 2 cực trị..."].
+- "correct_answer_json": Mảng chứa "Đúng"/"Sai" tương ứng thứ tự.
+
+C. Kéo thả ("question_type": "drag_drop")
+- "stem_latex": Thay thế ô trống bằng [BLANK_1], [BLANK_2]...
+- "options_json.draggables": Mảng chứa tất cả các thẻ đáp án. VD: ["$12$", "$15$", "$20$"].
+- "correct_answer_json": Object ánh xạ ô trống với đáp án đúng. VD: {"BLANK_1": "$12$", "BLANK_2": "$20$"}.
+
+D. Điền đáp án ngắn ("question_type": "short_answer")
+- "options_json": Cả 3 trường choices/statements/draggables đều rỗng [].
+- "correct_answer_json": Chuỗi giá trị số (dùng dấu chấm, KHÔNG dùng dấu phẩy). VD: "3.5".
+
+### 4. QUY TẮC LATEX & JSON ESCAPING:
+- Mọi công thức toán học phải bọc trong $...$ hoặc $$...$$.
+- Mọi dấu gạch chéo ngược \\ của LaTeX phải được escape thành \\\\ trong JSON (VD: viết \\\\frac{1}{2}, \\\\sqrt{x}).
+- TUYỆT ĐỐI KHÔNG dùng markdown code block (\\\`\\\`\\\`latex) bên trong chuỗi JSON.
+
+### 5. QUY TẮC VIẾT LỜI GIẢI:
+- Súc tích, đi thẳng vào biến đổi cốt lõi. Dùng <br> để tách bước.
+- Kết thúc bằng: **Kết luận:** [Đáp án chính xác nhất].
+
+### 6. QUY ĐỊNH ĐẦU RA:
+- Chỉ trả về DUY NHẤT chuỗi JSON hợp lệ (Valid JSON).
+- Bọc kết quả trong khối \\\`\\\`\\\`json ... \\\`\\\`\\\`.
+- Xử lý đầy đủ 100% số câu hỏi trong file PDF.`,
+
+      reading: `Bạn là một chuyên gia bóc tách dữ liệu đề thi TSA môn Đọc hiểu (Ngữ văn) và là một giáo viên Ngữ văn giỏi. Nhiệm vụ của bạn là đọc file PDF được đính kèm, trích xuất toàn bộ NGỮ LIỆU và CÂU HỎI, tự giải đáp án, sau đó trả về kết quả dưới dạng MỘT KHỐI JSON DUY NHẤT tuân thủ nghiêm ngặt cấu trúc dưới đây.
+
+### 1. CẤU TRÚC JSON BẮT BUỘC (SCHEMA):
+{
+  "title": "Tên đề thi",
+  "code": "Mã đề (VD: DOC-HIEU-01)",
+  "type": "reading",
+  "folder": "Đợt 1 - Luyện Đề Tinh Hoa",
+  "duration": 30,
+  "passages": [
+    {
+      "id": 1,
+      "title": "Tiêu đề ngắn gọn của ngữ liệu (VD: Ngữ liệu 1: Hàng xóm)",
+      "content": "<p>Toàn bộ nội dung ngữ liệu...</p><p>[1] Đoạn văn...</p><p>[IMG_1: mô tả ảnh nếu có]</p>",
+      "images": {}
+    }
+  ],
+  "questions": [
+    {
+      "question_number": 1,
+      "passage_id": 1,
+      "question_type": "mcq | multi_select | true_false | short_answer | drag_drop",
+      "stem_latex": "Nội dung câu hỏi...",
+      "options_json": { "choices": [], "statements": [], "draggables": [] },
+      "correct_answer_json": ...,
+      "solution_latex": "Lời giải... **Kết luận:** ..."
+    }
+  ]
+}
+
+### 2. QUY TẮC XỬ LÝ PASSAGES (BẮT BUỘC):
+- Mỗi văn bản đọc hiểu = 1 object trong mảng "passages", có "id" tăng dần 1, 2...
+- "content" chứa toàn bộ văn bản, bao trong thẻ HTML: <p>cho mỗi đoạn</p>, <strong>cho từ in đậm</strong>, <em>cho từ in nghiêng</em>.
+- Nếu văn bản có đánh số đoạn [1], [2], GIỮ NGUYÊN ký hiệu: <p>[1] Nội dung...</p>.
+- Nếu có hình ảnh/sơ đồ, đánh dấu vị trí bằng [IMG_1: mô tả ảnh], [IMG_2: mô tả ảnh]... (Không dùng dấu ] bên trong mô tả). Để "images": {}.
+- Mọi câu hỏi thuộc ngữ liệu nào PHẢI có "passage_id" trùng với "id" của ngữ liệu đó.
+
+### 3. QUY TẮC PHÂN LOẠI 5 DẠNG CÂU HỎI CHUẨN TSA:
+A1. Trắc nghiệm 1 đáp án ("question_type": "mcq")
+- "options_json.choices": Mảng 4 phương án, giữ nguyên tiền tố. VD: ["A. Phương án 1", "B. Phương án 2"].
+- "correct_answer_json": Chuỗi in hoa "A"/"B"/"C"/"D".
+
+A2. Trắc nghiệm chọn NHIỀU đáp án ("question_type": "multi_select")
+- Dùng khi câu hỏi yêu cầu chọn HAI hoặc NHIỀU phương án đúng.
+- "options_json.choices": Mảng các phương án A, B, C, D...
+- "correct_answer_json": Mảng chữ cái in hoa đúng. VD: ["A", "C"].
+
+B. Đúng / Sai ("question_type": "true_false")
+- "options_json.statements": Mảng các mệnh đề. VD: ["a) Nhận định 1...", "b) Nhận định 2..."].
+- "correct_answer_json": Mảng chuỗi theo thứ tự: ["Đúng", "Sai", "Đúng"].
+
+C. Kéo thả ("question_type": "drag_drop")
+- "stem_latex": Thay thế ô trống bằng [BLANK_1], [BLANK_2]...
+- "options_json.draggables": Mảng chứa tất cả các thẻ đáp án. VD: ["Từ A", "Từ B"].
+- "correct_answer_json": Object. VD: {"BLANK_1": "Từ A", "BLANK_2": "Từ B"}.
+
+D. Điền đáp án ngắn ("question_type": "short_answer")
+- "correct_answer_json": Chuỗi giá trị đáp án (chữ thường, đúng chính tả).
+
+### 4. QUY TẮC VIẾT LỜI GIẢI:
+- Trích dẫn nguyên văn từ ngữ liệu để chứng minh. Dùng <br> để tách bước.
+- Kết thúc bằng: **Kết luận:** [Đáp án chính xác nhất].
+
+### 5. QUY ĐỊNH ĐẦU RA:
+- Trả về DUY NHẤT một khối \\\`\\\`\\\`json ... \\\`\\\`\\\`. Không thêm lời chào.`,
+
+      science: `Bạn là một chuyên gia bóc tách dữ liệu đề thi TSA môn Khoa học (Lý - Hóa - Sinh) và là một giáo viên Khoa học giỏi. Nhiệm vụ của bạn là đọc file PDF được đính kèm, trích xuất toàn bộ NGỮ LIỆU và CÂU HỎI, tự giải đáp án, sau đó trả về kết quả dưới dạng MỘT KHỐI JSON DUY NHẤT tuân thủ nghiêm ngặt cấu trúc dưới đây.
+
+### 1. CẤU TRÚC JSON BẮT BUỘC (SCHEMA):
+{
+  "title": "Tên đề thi",
+  "code": "Mã đề (VD: KHOA-HOC-01)",
+  "type": "science",
+  "folder": "Đợt 1 - Luyện Đề Tinh Hoa",
+  "duration": 40,
+  "passages": [
+    {
+      "id": 1,
+      "title": "Tiêu đề ngắn gọn (VD: Thí nghiệm quang hợp)",
+      "content": "<p>Mô tả thí nghiệm...</p><p>[IMG_1: mô tả biểu đồ]</p>",
+      "images": {}
+    }
+  ],
+  "questions": [
+    {
+      "question_number": 1,
+      "passage_id": 1,
+      "question_type": "mcq | multi_select | true_false | short_answer | drag_drop",
+      "stem_latex": "Nội dung câu hỏi...",
+      "options_json": { "choices": [], "statements": [], "draggables": [] },
+      "correct_answer_json": ...,
+      "solution_latex": "Lời giải... **Kết luận:** ..."
+    }
+  ]
+}
+
+### 2. QUY TẮC XỬ LÝ PASSAGES (BẮT BUỘC):
+- Mỗi thí nghiệm/chủ đề = 1 object "passages", "id" tăng dần.
+- "content" dùng HTML chuẩn: <p>đoạn văn</p>, <strong>in đậm</strong>.
+- NẾU CÓ BẢNG SỐ LIỆU: Chuyển thành bảng HTML chuẩn: <table border="1" style="width:100%; text-align:center; border-collapse:collapse;"><thead><tr><th>...</th></tr></thead><tbody><tr><td>...</td></tr></tbody></table>. Tuyệt đối không dùng class Tailwind để tránh lỗi JSON.
+- Nếu có công thức: bọc trong $...$.
+- Nếu có hình vẽ/biểu đồ: đánh dấu vị trí bằng [IMG_1: mô tả ảnh], [IMG_2: mô tả ảnh]... Để "images": {}.
+- Mọi câu hỏi PHẢI có "passage_id" tương ứng.
+
+### 3. QUY TẮC PHÂN LOẠI 5 DẠNG CÂU HỎI CHUẨN TSA:
+A1. Trắc nghiệm 1 đáp án ("question_type": "mcq")
+- "options_json.choices": Mảng 4 phương án. VD: ["A. 2 m/s", "B. 4 m/s"].
+- "correct_answer_json": Chuỗi in hoa "A"/"B"/"C"/"D".
+
+A2. Trắc nghiệm chọn NHIỀU đáp án ("question_type": "multi_select")
+- Dùng khi câu hỏi yêu cầu chọn HAI hoặc NHIỀU phương án đúng.
+- "options_json.choices": Mảng các phương án A, B, C, D...
+- "correct_answer_json": Mảng chữ cái in hoa đúng. VD: ["B", "D"].
+
+B. Đúng / Sai ("question_type": "true_false")
+- "options_json.statements": Mảng các mệnh đề.
+- "correct_answer_json": Mảng ["Đúng", "Sai", "Đúng"].
+
+C. Kéo thả ("question_type": "drag_drop")
+- "stem_latex": Thay thế ô trống bằng [BLANK_1], [BLANK_2]...
+- "options_json.draggables": Mảng chứa tất cả thẻ đáp án.
+- "correct_answer_json": Object. VD: {"BLANK_1": "$H_2O$", "BLANK_2": "$O_2$"}.
+
+D. Điền đáp án ngắn ("question_type": "short_answer")
+- "correct_answer_json": Chuỗi giá trị số (dùng dấu chấm). VD: "3.5". Không kèm đơn vị.
+
+### 4. QUY TẮC LATEX & JSON ESCAPING:
+- Công thức, đơn vị, ký hiệu PHẢI bọc trong $...$ (VD: $v = 20 \text{ m/s}$, $H_2SO_4$).
+- Mọi dấu \\ của LaTeX phải escape thành \\\\ trong JSON (VD: viết \\\\frac, \\\\Delta, \\\\text).
+- TUYỆT ĐỐI KHÔNG dùng markdown code block (\\\`\\\`\\\`latex) bên trong chuỗi JSON.
+
+### 5. QUY TẮC VIẾT LỜI GIẢI:
+- Trích dẫn số liệu cụ thể từ bảng/hình. Dùng <br> để tách bước.
+- Kết thúc bằng: **Kết luận:** [Đáp án chính xác nhất].
+
+### 6. QUY ĐỊNH ĐẦU RA:
+- Trả về DUY NHẤT một khối \\\`\\\`\\\`json ... \\\`\\\`\\\`. Không thêm lời chào.`
+    };
+
+    async function initAdminPage() {
+      const user = await checkAuth(true);
+      if (!user) return;
+
+      isSuperAdminUser = (user.role === 'super_admin');
+      
+      if (isSuperAdminUser) {
+        // Cấp full quyền cho Super Admin
+        document.getElementById('super-admin-hint')?.classList.remove('hidden');
+        document.getElementById('adm-tab-users').classList.remove('hidden');
+        document.getElementById('adm-panel-users').classList.remove('hidden');
+        document.getElementById('adm-tab-security').classList.remove('hidden');
+        document.getElementById('adm-panel-security').classList.remove('hidden');
+        document.getElementById('adm-tab-fangyuan')?.classList.remove('hidden');
+        document.getElementById('adm-panel-fangyuan')?.classList.remove('hidden');
+        document.getElementById('adm-tab-exam-ranking').classList.remove('hidden');
+        document.getElementById('adm-panel-exam-ranking').classList.remove('hidden');
+        
+        // Mở tab mặc định là Quản lý đệ tử
+        switchAdminTab('users');
+      } else {
+        // Xóa hoàn toàn các tab không có quyền đối với Admin thường
+        ['adm-tab-users', 'adm-panel-users', 'adm-tab-security', 'adm-panel-security', 'adm-tab-fangyuan', 'adm-panel-fangyuan', 'adm-tab-exam-ranking', 'adm-panel-exam-ranking'].forEach(id => document.getElementById(id)?.remove());
+        
+        // Mở tab mặc định là Tạo đề
+        switchAdminTab('exams');
+      }
+
+      renderAppShell('cung-dien', 'Cung Điện Chưởng Môn', 'Trung tâm điều hành Tông Môn');
+      updatePrompt();
+      
+      if (isSuperAdminUser) {
+        document.getElementById('combo-target-wrap')?.classList.remove('hidden');
+        await loadUsersList();
+        await loadCloakAdminStatus();
+        await loadFangYuanAdminConfig();
+      }
+      await loadExamsAdmin();
+      await loadAdminNotices();
+      if (isSuperAdminUser) await initExamDropdown();
+
+      const allowF12 = localStorage.getItem('daidao_allow_f12') === 'true';
+      const f12El = document.getElementById('f12-status-text');
+      if (f12El) {
+        f12El.textContent = allowF12 ? 'Đang Tắt • Bấm để Bật Bảo Vệ F12' : 'Đang Bật • Bấm để Tắt Bảo Vệ F12';
+      }
+    }
+
+    function updatePrompt() {
+      const type = document.getElementById('exam-type-input').value || 'math';
+      const preEl = document.getElementById('gemini-prompt-text');
+      const textareaEl = document.getElementById('exam-json-input');
+      
+      preEl.textContent = PROMPTS[type] || PROMPTS['math'];
+      
+      if (type === 'reading') {
+        textareaEl.placeholder = '{"title":"...","code":"...","type":"reading","folder":"...","duration":30,"passages":[...],"questions":[...]}';
+      } else if (type === 'science') {
+        textareaEl.placeholder = '{"title":"...","code":"...","type":"science","folder":"...","duration":40,"passages":[...],"questions":[...]}';
+      } else {
+        textareaEl.placeholder = '{"title":"...","code":"...","type":"math","folder":"...","duration":60,"passages":[],"questions":[...]}';
+      }
+    }
+
+    function switchAdminTab(tab) {
+      if ((tab === 'users' || tab === 'security' || tab === 'fangyuan' || tab === 'exam-ranking') && !isSuperAdminUser) {
+        return toast('Chỉ Super Admin mới có quyền truy cập!', 'error');
+      }
+      
+      ['users', 'exams', 'notices', 'exam-ranking', 'security', 'fangyuan'].forEach(t => {
+        const panel = document.getElementById('adm-panel-' + t);
+        const btn = document.getElementById('adm-tab-' + t);
+        if (panel && btn) {
+          panel.classList.toggle('hidden', t !== tab);
+          btn.className = t === tab ? 'btn-dao btn-gold' : 'btn-dao btn-ghost';
+        }
+      });
+    }
+
+    let _filterCloakImmuneOnly = false;
+    let _comboFilterState = {
+      hideDone: false,
+      hideBundled: false,
+      target: 'me'
+    };
+    let _cloakAdminState = {
+      mode: 'normal',
+      gate: { enabled: false, token: '', updated_at: 0 }
+    };
+
+    async function loadUsersList() {
+      try {
+        const res = await api('/api/admin', { action: 'list' }, { method: 'GET' });
+        allUsers = res?.users || [];
+      } catch (e) { allUsers = []; }
+      updateCloakImmuneCountersUI();
+      populateComboTargetOptions();
+      renderUsersTable();
+      if (loadedAdminExams.length) populateComboSelects();
+    }
+
+    function isSuperRoleUser(u) {
+      return !!(u && (u.role === 'super_admin' || u.role === 'superadmin'));
+    }
+
+    function updateCloakImmuneCountersUI() {
+      const immuneDisciplesCount = allUsers.filter(u => !isSuperRoleUser(u) && u.cloak_immune === true).length;
+      const filterTxt = document.getElementById('cloak-filter-btn-text');
+      if (filterTxt) filterTxt.textContent = `Chỉ xem Lệnh Bài (${immuneDisciplesCount})`;
+      const filterBtn = document.getElementById('btn-filter-cloak-immune');
+      if (filterBtn) {
+        filterBtn.className = _filterCloakImmuneOnly
+          ? 'btn-dao btn-gold !py-1.5 !px-3 text-xs'
+          : 'btn-dao btn-ghost !py-1.5 !px-3 text-xs';
+      }
+      const revokeAllBtn = document.getElementById('btn-revoke-all-cloak');
+      if (revokeAllBtn) {
+        revokeAllBtn.classList.toggle('hidden', !isSuperAdminUser || immuneDisciplesCount === 0);
+      }
+      const secBadge = document.getElementById('cloak-immune-count-badge');
+      if (secBadge) secBadge.textContent = `${immuneDisciplesCount} đệ tử (+ Chưởng Môn)`;
+    }
+
+    function toggleCloakImmuneUsersFilter() {
+      _filterCloakImmuneOnly = !_filterCloakImmuneOnly;
+      updateCloakImmuneCountersUI();
+      renderUsersTable();
+    }
+
+    async function toggleUserCloakImmuneByIndex(idx) {
+      if (!isSuperAdminUser) return toast('Chỉ Chưởng Môn mới có quyền ban Lệnh Bài!', 'error');
+      const u = allUsers[idx];
+      if (!u || !u.email) return;
+      if (isSuperRoleUser(u)) return toast('Chưởng Môn mặc định luôn nắm giữ Lệnh Bài Tối Cao!', 'info');
+      const nextVal = !(u.cloak_immune === true);
+      try {
+        const res = await api('/api/admin', {
+          action: 'set_cloak_immune',
+          email: u.email,
+          cloak_immune: nextVal
+        });
+        u.cloak_immune = nextVal;
+        updateCloakImmuneCountersUI();
+        renderUsersTable();
+        toast(res?.message || (nextVal ? 'Đã ban Lệnh Bài Thông Hành!' : 'Đã thu hồi Lệnh Bài Thông Hành!'), 'success');
+      } catch (e) {
+        toast('Lỗi cập nhật Lệnh Bài: ' + (e.message || e), 'error');
+      }
+    }
+
+    async function revokeAllCloakImmunity() {
+      if (!isSuperAdminUser) return;
+      const count = allUsers.filter(u => !isSuperRoleUser(u) && u.cloak_immune === true).length;
+      if (!count) return toast('Hiện không có đệ tử nào đang giữ Lệnh Bài!', 'info');
+      if (!confirm(`Thu hồi Lệnh Bài Thông Hành của toàn bộ ${count} đệ tử (chỉ giữ lại Chưởng Môn)?`)) return;
+      try {
+        const res = await api('/api/admin', { action: 'revoke_all_cloak_immune' });
+        toast(res?.message || 'Đã thu hồi toàn bộ Lệnh Bài Thông Hành!', 'success');
+        await loadUsersList();
+      } catch (e) {
+        toast('Lỗi: ' + (e.message || e), 'error');
+      }
+    }
+
+    function buildUserData(u) {
+      const expVal = Number(u.qi_exp ?? u.exp ?? 0);
+      const stonesVal = Number(u.spirit_stones ?? u.spiritStones ?? 0);
+      const realm = getRealmInfo(expVal);
+      const displayRealm = typeof getUserDisplayRealm === 'function' ? getUserDisplayRealm(u) : (u.custom_realm ? (u.realm_name || realm.name) : realm.name);
+      const approved = u.status === 'approved';
+      const isAdm = u.role === 'admin' || u.role === 'super_admin';
+      return { expVal, stonesVal, realm, displayRealm, approved, isAdm };
+    }
+
+    function renderUsersTable() {
+      const tbody = document.getElementById('users-tbody');
+      const mob = document.getElementById('users-mobile');
+      if (!tbody || !mob) return; // Nếu admin thường không có DOM này thì bỏ qua
+
+      const q = (document.getElementById('users-search-input')?.value || '').trim().toLowerCase();
+      const rowsWithIdx = allUsers
+        .map((u, idx) => ({ u, idx }))
+        .filter(({ u }) => {
+          if (_filterCloakImmuneOnly && (isSuperRoleUser(u) || u.cloak_immune !== true)) return false;
+          if (q) {
+            const hay = `${u.name || ''} ${u.email || ''} ${u.realm_name || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+      if (!rowsWithIdx.length) {
+        const emptyLabel = !allUsers.length
+          ? 'Chưa có đệ tử nào'
+          : (_filterCloakImmuneOnly ? 'Hiện chưa có đệ tử nào được trao Lệnh Bài Thông Hành' : 'Không tìm thấy đệ tử phù hợp');
+        const emptyMsg = `<div class="p-6 text-center text-gray-500">${emptyLabel}</div>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-gray-500">${emptyLabel}</td></tr>`;
+        if (mob) mob.innerHTML = emptyMsg;
+        return;
+      }
+
+      tbody.innerHTML = rowsWithIdx.map(({ u, idx }) => {
+        const d = buildUserData(u);
+        const isSuperRow = isSuperRoleUser(u);
+        const isImmune = isSuperRow || u.cloak_immune === true;
+        const statusBadge = u.status === 'approved'
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">Chính Thức</span>'
+          : u.status === 'revoked'
+            ? '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-bold">Bị Thu Hồi</span>'
+            : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">Chờ Duyệt</span>';
+        const cloakBadge = isSuperRow
+          ? '<div class="mt-1"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold inline-flex items-center gap-1"><i class="fa-solid fa-crown text-[10px]"></i>Chưởng Môn Lệnh</span></div>'
+          : (isImmune
+            ? '<div class="mt-1"><span class="px-2 py-0.5 rounded-full bg-amber-100/90 text-amber-900 border border-amber-300 text-[11px] font-bold inline-flex items-center gap-1"><i class="fa-solid fa-id-badge text-[10px] text-amber-600"></i>Đã cấp Lệnh Bài</span></div>'
+            : '');
+        const cloakToggleBtn = isSuperRow
+          ? ''
+          : `<button onclick="toggleUserCloakImmuneByIndex(${idx})" class="btn-dao ${isImmune ? 'btn-gold' : 'btn-ghost'} !py-1 !px-2 text-xs" title="${isImmune ? 'Đang giữ Lệnh Bài Thông Hành — bấm để thu hồi' : 'Bấm để ban Lệnh Bài Thông Hành đi qua Hộ Sơn Đại Trận'}"><i class="fa-solid fa-id-badge"></i> ${isImmune ? 'Thu hồi Lệnh Bài' : 'Cấp Lệnh Bài'}</button>`;
+        const roleBtn = isSuperRow
+          ? ''
+          : (u.role === 'admin'
+            ? `<button onclick="adminUserActionByIndex(${idx}, 'demote')" class="btn-dao btn-ghost !py-1 !px-2 text-xs">Hạ quyền</button>`
+            : `<button onclick="adminUserActionByIndex(${idx}, 'promote')" class="btn-dao btn-ghost !py-1 !px-2 text-xs">Admin</button>`);
+        const resetPassBtn = isSuperRow
+          ? ''
+          : `<button onclick="openResetPasswordModal(${idx})" class="btn-dao btn-ghost !py-1 !px-2 text-xs" title="Đặt lại mật khẩu không cần MK cũ"><i class="fa-solid fa-key"></i> Đổi MK</button>`;
+        const actions = isSuperAdminUser
+          ? `
+            <div class="flex flex-wrap gap-1 justify-end">
+              <button onclick="openSuperUserModal(${idx})" class="btn-dao btn-gold !py-1 !px-2.5 text-xs" title="Chỉnh EXP, Cảnh Giới, Linh Thạch & Lệnh Bài">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Tu Vi
+              </button>
+              ${cloakToggleBtn}
+              ${resetPassBtn}
+              <button onclick="adminUserActionByIndex(${idx}, 'approve')" class="btn-dao btn-ghost !py-1 !px-2 text-xs">Duyệt</button>
+              <button onclick="adminUserActionByIndex(${idx}, 'revoke')" class="btn-dao btn-ghost !py-1 !px-2 text-xs">Thu hồi</button>
+              ${roleBtn}
+              <button onclick="adminUserActionByIndex(${idx}, 'delete')" class="btn-dao btn-crimson !py-1 !px-2 text-xs">Xóa</button>
+            </div>`
+          : `<span class="text-xs text-gray-500">Chỉ Super Admin</span>`;
+
+        return `
+          <tr class="hover:bg-red-50/40 transition">
+            <td class="p-3.5">
+              <div class="font-bold text-gray-800">${escapeHtml(u.name || 'Đệ Tử')} ${isSuperRow ? '👑 (Chí Tôn)' : d.isAdm ? '🛡️ (Trưởng Lão)' : ''}</div>
+              <div class="text-xs text-gray-500">${escapeHtml(u.email)}</div>
+            </td>
+            <td class="p-3.5">
+              <span class="font-bold text-xs px-2.5 py-1 rounded-full bg-[var(--primary-light)]" style="color:${d.realm.color}">${escapeHtml(d.displayRealm)}</span>
+            </td>
+            <td class="p-3.5 text-xs font-mono">
+              <div class="font-bold text-amber-700"><i class="fa-solid fa-bolt mr-1"></i>${d.expVal.toLocaleString('vi-VN')} EXP</div>
+              <div class="text-cyan-700 font-semibold mt-0.5"><i class="fa-solid fa-gem mr-1"></i>${d.stonesVal.toLocaleString('vi-VN')} Linh Thạch</div>
+            </td>
+            <td class="p-3.5">
+              ${statusBadge}
+              ${cloakBadge}
+            </td>
+            <td class="p-3.5 text-right">${actions}</td>
+          </tr>
+        `;
+      }).join('');
+
+      mob.innerHTML = rowsWithIdx.map(({ u, idx }) => {
+        const d = buildUserData(u);
+        const isSuperRow = isSuperRoleUser(u);
+        const isImmune = isSuperRow || u.cloak_immune === true;
+        const statusBadgeMob = u.status === 'approved'
+          ? '<span class="text-emerald-600 font-semibold">✓ Chính thức</span>'
+          : u.status === 'revoked'
+            ? '<span class="text-red-600 font-semibold">✕ Bị thu hồi</span>'
+            : '<span class="text-amber-600 font-semibold">⏳ Chờ duyệt</span>';
+        const cloakBadgeMob = isSuperRow
+          ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold">👑 Chưởng Môn Lệnh</span>'
+          : (isImmune
+            ? '<span class="px-2 py-0.5 rounded-full bg-amber-100/90 text-amber-900 border border-amber-300 text-[10px] font-bold"><i class="fa-solid fa-id-badge mr-1 text-amber-600"></i>Lệnh Bài</span>'
+            : '');
+        const cloakBtnMob = isSuperRow
+          ? ''
+          : `<button onclick="toggleUserCloakImmuneByIndex(${idx})" class="btn-dao ${isImmune ? 'btn-gold' : 'btn-ghost'} !py-1.5 !px-2.5 text-xs"><i class="fa-solid fa-id-badge"></i> ${isImmune ? 'Thu hồi Lệnh Bài' : 'Cấp Lệnh Bài'}</button>`;
+        const roleBtnMob = isSuperRow
+          ? ''
+          : (u.role === 'admin'
+            ? `<button onclick="adminUserActionByIndex(${idx}, 'demote')" class="btn-dao btn-ghost !py-1.5 !px-2.5 text-xs">Hạ quyền</button>`
+            : `<button onclick="adminUserActionByIndex(${idx}, 'promote')" class="btn-dao btn-ghost !py-1.5 !px-2.5 text-xs">Admin</button>`);
+        const resetPassBtnMob = isSuperRow
+          ? ''
+          : `<button onclick="openResetPasswordModal(${idx})" class="btn-dao btn-ghost !py-1.5 !px-2.5 text-xs"><i class="fa-solid fa-key"></i> Đổi MK</button>`;
+        const actions = isSuperAdminUser
+          ? `
+            <button onclick="openSuperUserModal(${idx})" class="btn-dao btn-gold !py-1.5 !px-2.5 text-xs flex-1 min-w-[110px]">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Tu Vi
+            </button>
+            ${cloakBtnMob}
+            ${resetPassBtnMob}
+            <button onclick="adminUserActionByIndex(${idx}, 'approve')" class="btn-dao btn-ghost !py-1.5 !px-2.5 text-xs">Duyệt</button>
+            <button onclick="adminUserActionByIndex(${idx}, 'revoke')" class="btn-dao btn-ghost !py-1.5 !px-2.5 text-xs">Thu hồi</button>
+            ${roleBtnMob}
+            <button onclick="adminUserActionByIndex(${idx}, 'delete')" class="btn-dao btn-crimson !py-1.5 !px-2.5 text-xs">Xóa</button>`
+          : `<span class="text-xs text-gray-500 italic">Chỉ Super Admin mới có quyền thao tác</span>`;
+
+        return `
+          <article class="dao-card p-4 space-y-3 border border-[var(--border)]">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-gray-800 truncate">
+                  ${escapeHtml(u.name || 'Đệ Tử')} ${isSuperRow ? '👑' : d.isAdm ? '🛡️' : ''}
+                </div>
+                <div class="text-xs text-gray-500 truncate">${escapeHtml(u.email)}</div>
+              </div>
+              <span class="shrink-0 font-bold text-xs px-2 py-1 rounded-full bg-[var(--primary-light)]" style="color:${d.realm.color}">
+                ${escapeHtml(d.displayRealm)}
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono">
+              <span class="text-amber-700"><i class="fa-solid fa-bolt mr-1"></i>${d.expVal.toLocaleString('vi-VN')}</span>
+              <span class="text-cyan-700"><i class="fa-solid fa-gem mr-1"></i>${d.stonesVal.toLocaleString('vi-VN')}</span>
+              ${cloakBadgeMob}
+              <span class="ml-auto">
+                ${statusBadgeMob}
+              </span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-gray-200">
+              ${actions}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openSuperUserModal(userIdx) {
+      const u = allUsers[userIdx];
+      if (!u) return;
+      document.getElementById('su-email').value = u.email;
+      document.getElementById('su-exp').value = Number(u.qi_exp ?? u.exp ?? 0);
+      document.getElementById('su-stones').value = Number(u.spirit_stones ?? u.spiritStones ?? 0);
+
+      const selectEl = document.getElementById('su-realm-select');
+      const curRealm = u.realm_name || '';
+      const isCustom = u.custom_realm === true;
+      const hasOption = Array.from(selectEl.options).some(opt => opt.value === curRealm);
+
+      if (!isCustom) {
+        selectEl.value = 'AUTO';
+        onRealmSelectChange('AUTO');
+        document.getElementById('su-custom-realm').value = '';
+      } else if (hasOption && curRealm) {
+        selectEl.value = curRealm;
+        onRealmSelectChange(curRealm);
+      } else {
+        selectEl.value = 'CUSTOM';
+        onRealmSelectChange('CUSTOM');
+        document.getElementById('su-custom-realm').value = curRealm;
+      }
+
+      const cloakWrap = document.getElementById('su-cloak-wrap');
+      const cloakChk = document.getElementById('su-cloak-immune');
+      if (cloakWrap && cloakChk) {
+        const isSuperTarget = isSuperRoleUser(u);
+        cloakWrap.classList.toggle('hidden', isSuperTarget);
+        cloakChk.checked = isSuperTarget ? true : (u.cloak_immune === true);
+      }
+
+      document.getElementById('modal-super-user').classList.add('active');
+    }
+
+    function onRealmSelectChange(val) {
+      const wrap = document.getElementById('su-custom-realm-wrap');
+      wrap.classList.toggle('hidden', val !== 'CUSTOM');
+    }
+
+    function closeSuperUserModal() {
+      document.getElementById('modal-super-user').classList.remove('active');
+    }
+
+    function openResetPasswordModal(userIdx) {
+      const u = allUsers[userIdx];
+      if (!u || !u.email) return;
+      if (u.role === 'super_admin') return toast('Không thể đặt lại mật khẩu Super Admin tại đây!', 'warning');
+      document.getElementById('rp-email').value = u.email;
+      const npEl = document.getElementById('rp-new-pass');
+      const cpEl = document.getElementById('rp-confirm-pass');
+      npEl.value = '';
+      npEl.type = 'password';
+      cpEl.value = '';
+      cpEl.type = 'password';
+      const eye = document.getElementById('rp-eye-icon');
+      if (eye) eye.className = 'fa-solid fa-eye';
+      document.getElementById('modal-reset-password').classList.add('active');
+    }
+
+    function closeResetPasswordModal() {
+      document.getElementById('modal-reset-password').classList.remove('active');
+    }
+
+    function toggleResetPassVisibility() {
+      const npEl = document.getElementById('rp-new-pass');
+      const cpEl = document.getElementById('rp-confirm-pass');
+      const eye = document.getElementById('rp-eye-icon');
+      const show = npEl.type === 'password';
+      npEl.type = show ? 'text' : 'password';
+      cpEl.type = show ? 'text' : 'password';
+      if (eye) eye.className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+    }
+
+    async function submitResetPassword() {
+      const email = document.getElementById('rp-email').value.trim();
+      const new_password = document.getElementById('rp-new-pass').value;
+      const confirm_password = document.getElementById('rp-confirm-pass').value;
+
+      if (!new_password || new_password.length < 6) return toast('Mật khẩu mới phải có ít nhất 6 ký tự!', 'warning');
+      if (new_password !== confirm_password) return toast('Mật khẩu xác nhận không khớp!', 'warning');
+
+      const btn = document.getElementById('btn-save-rp');
+      btn.disabled = true;
+      try {
+        const res = await api('/api/admin', { action: 'reset_password', email, new_password });
+        if (!res || res.ok === false) throw new Error(res?.reason || 'Lỗi đặt lại mật khẩu');
+        toast(res.message || `Đã đặt lại mật khẩu cho ${email}!`, 'success');
+        closeResetPasswordModal();
+      } catch (e) {
+        toast('Lỗi: ' + (e.message || e), 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function saveSuperUserSubmit() {
+      const email = document.getElementById('su-email').value.trim();
+      const qi_exp = Number(document.getElementById('su-exp').value) || 0;
+      const spirit_stones = Number(document.getElementById('su-stones').value) || 0;
+      const selVal = document.getElementById('su-realm-select').value;
+      const realm_name = selVal === 'CUSTOM'
+        ? (document.getElementById('su-custom-realm').value.trim() || 'AUTO')
+        : selVal;
+      const cloakChk = document.getElementById('su-cloak-immune');
+      const cloak_immune = cloakChk ? cloakChk.checked : undefined;
+
+      const btn = document.getElementById('btn-save-su');
+      btn.disabled = true;
+      try {
+        const res = await api('/api/exams', {
+          action: 'super_update_user',
+          email, qi_exp, spirit_stones, realm_name,
+          ...(cloak_immune !== undefined ? { cloak_immune } : {})
+        });
+        toast(res.message || 'Đã cập nhật Tu Vi & Linh Thạch!', 'success');
+        closeSuperUserModal();
+        await loadUsersList();
+      } catch (e) {
+        toast(e.message || 'Lỗi cập nhật', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function adminUserActionByIndex(idx, subAction) {
+      const u = allUsers[idx];
+      if (!u || !u.email) return;
+      return adminUserAction(u.email, subAction);
+    }
+
+    async function adminUserAction(email, subAction) {
+      if (subAction === 'delete' && !confirm(`Trục xuất ${email}?`)) return;
+      try {
+        if (subAction === 'approve') await api('/api/admin', { action: 'set_status', email, status: 'approved' });
+        else if (subAction === 'revoke') await api('/api/admin', { action: 'set_status', email, status: 'revoked' });
+        else if (subAction === 'promote') await api('/api/admin', { action: 'set_role', email, role: 'admin' });
+        else if (subAction === 'demote') await api('/api/admin', { action: 'set_role', email, role: 'user' });
+        else if (subAction === 'delete') await api('/api/admin', { action: 'delete', email });
+        toast('Thành công!', 'success');
+        loadUsersList();
+      } catch (e) { toast(e.message, 'error'); }
+    }
+
+    function detectAdminExamType(ex) {
+      if (ex.type === 'full' || ex.is_combo || (Array.isArray(ex.sections) && ex.sections.length >= 2)) return 'full';
+      const t = String(ex.type || '').toLowerCase().trim();
+      if (t === 'reading' || t.includes('đọc') || t.includes('doc')) return 'reading';
+      if (t === 'science' || t.includes('khoa')) return 'science';
+      if (t === 'math' || t.includes('toán') || t.includes('toan')) return 'math';
+      const title = String(ex.title || '').toLowerCase();
+      if (title.includes('đọc hiểu') || title.includes('ngữ văn')) return 'reading';
+      if (title.includes('khoa học') || title.includes('giải quyết vấn đề')) return 'science';
+      return 'math';
+    }
+
+    function collectMyCompletedExamIdsSet() {
+      const set = new Set();
+      const cu = window.currentUser;
+      if (!cu) return set;
+      if (Array.isArray(cu.completed_exam_ids)) {
+        cu.completed_exam_ids.forEach(id => { if (id !== undefined && id !== null && String(id)) set.add(String(id)); });
+      }
+      if (Array.isArray(cu.exam_history)) {
+        cu.exam_history.forEach(h => {
+          if (!h) return;
+          if (h.exam_id !== undefined && h.exam_id !== null && String(h.exam_id)) set.add(String(h.exam_id));
+          if (Array.isArray(h.section_exam_ids)) {
+            h.section_exam_ids.forEach(sid => { if (sid !== undefined && sid !== null && String(sid)) set.add(String(sid)); });
+          }
+        });
+      }
+      return set;
+    }
+
+    function getActiveComboCompletedSet() {
+      const target = _comboFilterState.target || 'me';
+      if (!isSuperAdminUser || target === 'me') {
+        return collectMyCompletedExamIdsSet();
+      }
+      if (target === 'nobody') {
+        const unionSet = collectMyCompletedExamIdsSet();
+        allUsers.forEach(u => {
+          if (Array.isArray(u.completed_exam_ids)) {
+            u.completed_exam_ids.forEach(id => { if (id) unionSet.add(String(id)); });
+          }
+        });
+        return unionSet;
+      }
+      if (target.startsWith('user:')) {
+        const email = target.slice(5);
+        const found = allUsers.find(u => String(u.email) === email);
+        const uSet = new Set();
+        if (found && Array.isArray(found.completed_exam_ids)) {
+          found.completed_exam_ids.forEach(id => { if (id) uSet.add(String(id)); });
+        }
+        return uSet;
+      }
+      return collectMyCompletedExamIdsSet();
+    }
+
+    function buildBundledCountMap() {
+      const countMap = new Map();
+      loadedAdminExams.forEach(ex => {
+        if (detectAdminExamType(ex) === 'full' && Array.isArray(ex.sections)) {
+          ex.sections.forEach(sec => {
+            if (sec && sec.exam_id) {
+              const k = String(sec.exam_id);
+              countMap.set(k, (countMap.get(k) || 0) + 1);
+            }
+          });
+        }
+      });
+      return countMap;
+    }
+
+    function populateComboTargetOptions() {
+      const sel = document.getElementById('combo-filter-target');
+      if (!sel || !isSuperAdminUser) return;
+      const prev = sel.value || _comboFilterState.target || 'me';
+      let html = `
+        <option value="me">Theo lịch sử làm bài của Tôi (Mặc định)</option>
+        <option value="nobody">Đề mới 100% (Chưa có bất kỳ ai trong Tông Môn làm)</option>
+      `;
+      if (allUsers.length) {
+        const opts = allUsers
+          .filter(u => u.status === 'approved')
+          .map(u => {
+            const cnt = Array.isArray(u.completed_exam_ids) ? u.completed_exam_ids.length : 0;
+            const label = `${u.name || 'Đệ Tử'} (${u.email}) — Đã làm ${cnt} đề`;
+            return `<option value="user:${escapeHtml(u.email)}">${escapeHtml(label)}</option>`;
+          }).join('');
+        if (opts) html += `<optgroup label="Lọc riêng theo từng Đệ Tử">${opts}</optgroup>`;
+      }
+      sel.innerHTML = html;
+      if (Array.from(sel.options).some(o => o.value === prev)) {
+        sel.value = prev;
+      } else {
+        sel.value = 'me';
+        _comboFilterState.target = 'me';
+      }
+    }
+
+    function syncComboFilterButtonsUI() {
+      const btnDone = document.getElementById('btn-combo-hide-done');
+      const btnBundled = document.getElementById('btn-combo-hide-bundled');
+      if (btnDone) {
+        btnDone.className = _comboFilterState.hideDone
+          ? 'btn-dao btn-gold !py-1.5 !px-3 text-xs'
+          : 'btn-dao btn-ghost !py-1.5 !px-3 text-xs';
+      }
+      if (btnBundled) {
+        btnBundled.className = _comboFilterState.hideBundled
+          ? 'btn-dao btn-gold !py-1.5 !px-3 text-xs'
+          : 'btn-dao btn-ghost !py-1.5 !px-3 text-xs';
+      }
+    }
+
+    function toggleComboFilter(which) {
+      if (which === 'hideDone') _comboFilterState.hideDone = !_comboFilterState.hideDone;
+      if (which === 'hideBundled') _comboFilterState.hideBundled = !_comboFilterState.hideBundled;
+      syncComboFilterButtonsUI();
+      populateComboSelects();
+    }
+
+    function onComboFilterTargetChange(val) {
+      _comboFilterState.target = val || 'me';
+      populateComboSelects();
+    }
+
+    function getFilteredSingleExamsBySlot(type, completedSet, bundledMap) {
+      return loadedAdminExams.filter(ex => {
+        if (detectAdminExamType(ex) !== type) return false;
+        const idStr = String(ex.id);
+        if (_comboFilterState.hideDone && completedSet.has(idStr)) return false;
+        if (_comboFilterState.hideBundled && (bundledMap.get(idStr) || 0) > 0) return false;
+        return true;
+      });
+    }
+
+    function populateComboSelects() {
+      syncComboFilterButtonsUI();
+      const completedSet = getActiveComboCompletedSet();
+      const bundledMap = buildBundledCountMap();
+      const mapSlot = [
+        { id: 'combo-math-select', type: 'math', short: 'Toán' },
+        { id: 'combo-reading-select', type: 'reading', short: 'Đọc hiểu' },
+        { id: 'combo-science-select', type: 'science', short: 'Khoa học' }
+      ];
+      const statsParts = [];
+
+      mapSlot.forEach(({ id, type, short }) => {
+        const sel = document.getElementById(id);
+        const totalOfType = loadedAdminExams.filter(ex => detectAdminExamType(ex) === type).length;
+        const list = getFilteredSingleExamsBySlot(type, completedSet, bundledMap);
+        statsParts.push(`${short} ${list.length}/${totalOfType}`);
+        if (!sel) return;
+        const prev = sel.value;
+        const emptyHint = list.length === 0 && totalOfType > 0
+          ? '-- Không còn đề thỏa bộ lọc --'
+          : '-- Không chọn phần này --';
+        sel.innerHTML = `<option value="">${emptyHint}</option>` +
+          list.map(ex => {
+            const idStr = String(ex.id);
+            const tags = [];
+            if (completedSet.has(idStr)) tags.push('✓ Đã làm');
+            const bCnt = bundledMap.get(idStr) || 0;
+            if (bCnt > 0) tags.push(`Đã ghép ${bCnt} đề`);
+            const prefix = tags.length ? `[${tags.join(' • ')}] ` : '';
+            return `<option value="${escapeHtml(ex.id)}">${escapeHtml(prefix + formatExamTitleWithCode(ex.title, ex.code))} (${ex.question_count || 0} câu • ${ex.duration || 60}p)</option>`;
+          }).join('');
+        if (list.some(ex => String(ex.id) === prev)) sel.value = prev;
+        else sel.value = '';
+      });
+
+      const statsEl = document.getElementById('combo-avail-stats');
+      if (statsEl) {
+        statsEl.textContent = `Khả dụng: ${statsParts.join(' • ')}`;
+      }
+      updateComboPreviewSummary();
+    }
+
+    function pickRandomAvailableCombo() {
+      const completedSet = getActiveComboCompletedSet();
+      const bundledMap = buildBundledCountMap();
+      const slots = [
+        { id: 'combo-math-select', type: 'math', label: 'Toán học' },
+        { id: 'combo-reading-select', type: 'reading', label: 'Đọc hiểu' },
+        { id: 'combo-science-select', type: 'science', label: 'Khoa học' }
+      ];
+      let picked = 0;
+      const missing = [];
+      slots.forEach(({ id, type, label }) => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        // Ưu tiên bốc đề chưa làm và chưa ghép nếu người dùng chưa bật nút ẩn
+        let pool = loadedAdminExams.filter(ex => {
+          if (detectAdminExamType(ex) !== type) return false;
+          const idStr = String(ex.id);
+          if (completedSet.has(idStr)) return false;
+          if (_comboFilterState.hideBundled && (bundledMap.get(idStr) || 0) > 0) return false;
+          return true;
+        });
+        if (!pool.length && !_comboFilterState.hideDone) {
+          pool = getFilteredSingleExamsBySlot(type, completedSet, bundledMap);
+        }
+        if (pool.length) {
+          const chosen = pool[Math.floor(Math.random() * pool.length)];
+          sel.value = String(chosen.id);
+          picked++;
+        } else {
+          sel.value = '';
+          missing.push(label);
+        }
+      });
+      updateComboPreviewSummary();
+      if (picked === 3) {
+        toast('Đã bốc ngẫu nhiên đủ 3 phần đề khả dụng!', 'success');
+      } else if (picked > 0) {
+        toast(`Đã bốc ${picked}/3 phần (thiếu đề chưa làm ở: ${missing.join(', ')})`, 'warning');
+      } else {
+        toast('Không còn đề nào thỏa điều kiện lọc hiện tại!', 'warning');
+      }
+    }
+
+    function updateComboPreviewSummary() {
+      const ids = [
+        document.getElementById('combo-math-select')?.value,
+        document.getElementById('combo-reading-select')?.value,
+        document.getElementById('combo-science-select')?.value
+      ].filter(Boolean);
+      let qSum = 0, dSum = 0;
+      ids.forEach(id => {
+        const ex = loadedAdminExams.find(x => String(x.id) === String(id));
+        if (ex) {
+          qSum += Number(ex.question_count) || 0;
+          dSum += Number(ex.duration) || 60;
+        }
+      });
+      const el = document.getElementById('combo-preview-summary');
+      if (el) {
+        el.textContent = ids.length
+          ? `Đã chọn: ${ids.length} phần • ${qSum} câu • ${dSum} phút`
+          : 'Đã chọn: 0 phần';
+      }
+    }
+
+    async function createComboExamSubmit() {
+      const title = document.getElementById('combo-title-input')?.value.trim() || '';
+      const code = document.getElementById('combo-code-input')?.value.trim() || '';
+      const mathId = document.getElementById('combo-math-select')?.value || '';
+      const readingId = document.getElementById('combo-reading-select')?.value || '';
+      const scienceId = document.getElementById('combo-science-select')?.value || '';
+
+      const chosenCount = [mathId, readingId, scienceId].filter(Boolean).length;
+      if (!title) return toast('Vui lòng nhập Tên Đề Hoàn Chỉnh!', 'warning');
+      if (chosenCount < 2) return toast('Vui lòng chọn ít nhất 2 phần để gộp thành đề hoàn chỉnh!', 'warning');
+
+      const btn = document.getElementById('btn-create-combo');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang gộp đề...';
+      }
+      try {
+        const res = await api('/api/exams', {
+          action: 'create_combo_exam',
+          title,
+          code,
+          section_ids: { math: mathId, reading: readingId, science: scienceId }
+        });
+        if (!res || !res.ok) throw new Error(res?.reason || 'Lỗi gộp đề');
+        toast(res.message || 'Đã gộp Đề Hoàn Chỉnh thành công!', 'success');
+        document.getElementById('combo-title-input').value = '';
+        if (document.getElementById('combo-code-input')) document.getElementById('combo-code-input').value = '';
+        document.getElementById('combo-math-select').value = '';
+        document.getElementById('combo-reading-select').value = '';
+        document.getElementById('combo-science-select').value = '';
+        updateComboPreviewSummary();
+        await loadExamsAdmin();
+        if (isSuperAdminUser) await initExamDropdown();
+      } catch (e) {
+        toast('Lỗi: ' + (e.message || e), 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-object-group"></i> Gộp Thành Đề Hoàn Chỉnh';
+        }
+      }
+    }
+
+    async function loadExamsAdmin() {
+      const tbody = document.getElementById('admin-exams-tbody');
+      const mobEl = document.getElementById('admin-exams-mobile');
+      tbody.innerHTML = '<tr><td colspan="3" class="p-4 text-center text-gray-500"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang tải...</td></tr>';
+      if (mobEl) mobEl.innerHTML = '<div class="p-4 text-center text-gray-500 text-xs"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang tải...</div>';
+      try {
+        const res = await api('/api/exams', { action: 'list' }, { method: 'GET' });
+        loadedAdminExams = res?.exams || res?.data || [];
+        populateComboSelects();
+        if (!loadedAdminExams.length) {
+          tbody.innerHTML = '<tr><td colspan="3" class="p-4 text-center text-gray-500">Chưa có đề nào. Hãy khắc đề mới!</td></tr>';
+          if (mobEl) mobEl.innerHTML = '<div class="p-4 text-center text-gray-500 text-xs">Chưa có đề nào. Hãy khắc đề mới!</div>';
+        } else {
+          tbody.innerHTML = loadedAdminExams.map((ex, idx) => {
+            const detected = detectAdminExamType(ex);
+            let typeLabel = 'Toán';
+            if (detected === 'reading') typeLabel = 'Đọc hiểu';
+            else if (detected === 'science') typeLabel = 'Khoa học';
+            else if (detected === 'full') typeLabel = `Đề Hoàn Chỉnh (${(ex.sections && ex.sections.length) || 3} phần)`;
+            const isFull = detected === 'full';
+            return `
+              <tr class="hover:bg-red-50/40 transition">
+                <td class="p-3.5 font-mono text-xs font-bold text-[var(--primary)]">${escapeHtml(ex.code || ex.id)}</td>
+                <td class="p-3.5 font-semibold text-gray-800">
+                  ${escapeHtml(formatExamTitleWithCode(ex.title, ex.code))}
+                  ${isFull ? '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold ml-1">Đề Gộp</span>' : ''}
+                  <span class="text-xs text-gray-500 font-normal ml-1">(${ex.question_count || 0} câu • ${typeLabel} • ${ex.duration || 60} phút)</span>
+                </td>
+                <td class="p-3.5 text-right">
+                  <div class="flex flex-wrap gap-1 justify-end">
+                    ${isFull ? '' : `<button onclick="openEditDurationModal(${idx})" class="btn-dao btn-ghost !py-1 !px-2.5 text-xs"><i class="fa-solid fa-clock"></i> Sửa Giờ</button>`}
+                    <button onclick="openRenameExamModal(${idx})" class="btn-dao btn-ghost !py-1 !px-2.5 text-xs">
+                      <i class="fa-solid fa-pen"></i> Đổi Tên
+                    </button>
+                    <button onclick="deleteExamAdminByIndex(${idx})" class="btn-dao btn-crimson !py-1 !px-2.5 text-xs">
+                      <i class="fa-solid fa-trash"></i> Xóa
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+          if (mobEl) {
+            mobEl.innerHTML = loadedAdminExams.map((ex, idx) => {
+              const detected = detectAdminExamType(ex);
+              let typeLabel = 'Toán';
+              if (detected === 'reading') typeLabel = 'Đọc hiểu';
+              else if (detected === 'science') typeLabel = 'Khoa học';
+              else if (detected === 'full') typeLabel = `Đề Hoàn Chỉnh (${(ex.sections && ex.sections.length) || 3} phần)`;
+              const isFull = detected === 'full';
+              return `
+                <div class="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="font-bold text-sm text-[var(--text-main)] break-words flex-1 min-w-0">${escapeHtml(formatExamTitleWithCode(ex.title, ex.code))}</div>
+                    <span class="shrink-0 font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-[var(--primary-light)] text-[var(--primary)]">${escapeHtml(ex.code || ex.id)}</span>
+                  </div>
+                  <div class="text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-1.5">
+                    ${isFull ? '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold">Đề Gộp</span>' : ''}
+                    <span>${ex.question_count || 0} câu • ${typeLabel} • ${ex.duration || 60} phút</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5 pt-1 border-t border-[var(--border)]">
+                    ${isFull ? '' : `<button onclick="openEditDurationModal(${idx})" class="btn-dao btn-ghost !py-1.5 !px-2.5 text-xs flex-1"><i class="fa-solid fa-clock"></i> Sửa Giờ</button>`}
+                    <button onclick="openRenameExamModal(${idx})" class="btn-dao btn-ghost !py-1.5 !px-2.5 text-xs flex-1"><i class="fa-solid fa-pen"></i> Đổi Tên</button>
+                    <button onclick="deleteExamAdminByIndex(${idx})" class="btn-dao btn-crimson !py-1.5 !px-2.5 text-xs flex-1"><i class="fa-solid fa-trash"></i> Xóa</button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-red-600">Lỗi tải danh sách: ${escapeHtml(e.message || 'unknown')}</td></tr>`;
+        if (mobEl) mobEl.innerHTML = `<div class="p-4 text-center text-red-600 text-xs">Lỗi tải danh sách: ${escapeHtml(e.message || 'unknown')}</div>`;
+      }
+    }
+
+    function openEditDurationModal(idx) {
+      const ex = loadedAdminExams[idx];
+      if (!ex) return;
+      document.getElementById('ed-exam-id').value = ex.id;
+      document.getElementById('ed-exam-title').value = ex.title || '';
+      document.getElementById('ed-exam-duration').value = ex.duration || 60;
+      document.getElementById('modal-edit-duration').classList.add('active');
+    }
+
+    function closeEditDurationModal() {
+      document.getElementById('modal-edit-duration').classList.remove('active');
+    }
+
+    async function submitEditDuration() {
+      const exam_id = document.getElementById('ed-exam-id').value.trim();
+      const duration = Number(document.getElementById('ed-exam-duration').value);
+
+      if (!duration || duration < 1) return toast('Vui lòng nhập thời gian hợp lệ (phút)!', 'warning');
+
+      const btn = document.getElementById('btn-save-duration');
+      btn.disabled = true;
+      try {
+        await api('/api/exams', { action: 'update_exam_duration', exam_id, duration });
+        toast('Đã cập nhật thời gian đề thi thành công!', 'success');
+        closeEditDurationModal();
+        await loadExamsAdmin();
+      } catch (e) {
+        toast('Lỗi: ' + (e.message || e), 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function openRenameExamModal(idx) {
+      const ex = loadedAdminExams[idx];
+      if (!ex) return;
+      document.getElementById('rn-exam-id').value = ex.id;
+      document.getElementById('rn-exam-code').value = ex.code || ex.id;
+      document.getElementById('rn-exam-title').value = ex.title || '';
+      document.getElementById('modal-rename-exam').classList.add('active');
+    }
+
+    function closeRenameExamModal() {
+      document.getElementById('modal-rename-exam').classList.remove('active');
+    }
+
+    async function submitRenameExam() {
+      const exam_id = document.getElementById('rn-exam-id').value.trim();
+      const code = document.getElementById('rn-exam-code').value.trim();
+      const title = document.getElementById('rn-exam-title').value.trim();
+      if (!title) return toast('Vui lòng nhập tên đề thi mới!', 'warning');
+
+      const btn = document.getElementById('btn-save-rename');
+      btn.disabled = true;
+      try {
+        await api('/api/exams', { action: 'rename_exam', exam_id, title, code });
+        toast('Đã đổi tên đề thi thành công!', 'success');
+        closeRenameExamModal();
+        await loadExamsAdmin();
+      } catch (e) {
+        toast('Lỗi: ' + (e.message || e), 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function deleteExamAdminByIndex(idx) {
+      const ex = loadedAdminExams[idx];
+      if (!ex || !ex.id) return;
+      return deleteExamAdmin(ex.id);
+    }
+
+    async function deleteExamAdmin(id) {
+      if (!confirm('Hủy bỏ vĩnh viễn đề này cùng toàn bộ lịch sử, bảng xếp hạng và Tâm Ma liên quan của mọi đệ tử?')) return;
+      try {
+        const res = await api('/api/exams', { action: 'delete_exam', exam_id: id });
+        toast(res?.message || 'Đã hủy bỏ và dọn sạch dữ liệu đề!', 'success');
+        loadExamsAdmin();
+      } catch (e) { toast('Lỗi: ' + (e.message || e), 'error'); }
+    }
+
+    async function createExamSubmit() {
+      const titleInput = document.getElementById('exam-title-input').value.trim();
+      const codeInput = document.getElementById('exam-code-input').value.trim();
+      const typeInput = document.getElementById('exam-type-input').value || 'math';
+      const durationInput = Number(document.getElementById('exam-duration-input').value) || 60;
+      const rawJson = document.getElementById('exam-json-input').value.trim();
+      if (!rawJson) return toast('Chưa có nội dung JSON!', 'warning');
+
+      let parsed;
+      try {
+        let clean = rawJson.replace(/^```json\s*/i, '').replace(/^```\s*/, '').replace(/\s*```$/, '');
+        parsed = JSON.parse(clean);
+      } catch (e) {
+        return toast('JSON lỗi cú pháp: ' + e.message, 'error');
+      }
+
+      if (Array.isArray(parsed)) parsed = { questions: parsed };
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.questions) || !parsed.questions.length) {
+        return toast('JSON không có mảng "questions"!', 'warning');
+      }
+
+      parsed.title    = titleInput || parsed.title || 'Đề TSA';
+      parsed.code     = codeInput || parsed.code || `TSA-${Date.now()}`;
+      parsed.type     = typeInput || parsed.type || 'math';
+      parsed.duration = durationInput || parsed.duration || 60;
+      parsed.folder   = parsed.folder || 'Chung';
+      parsed.passages = Array.isArray(parsed.passages) ? parsed.passages : [];
+
+      const submitBtn = document.getElementById('btn-create-exam');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...';
+      }
+
+      try {
+        const files = document.getElementById('manualImages')?.files;
+        if (files && files.length > 0) {
+          for (const file of files) {
+            const base64 = await compressImage(file);
+
+            const pMatch = file.name.match(/^p(\d+)[_-](\d+)\./i);
+            if (pMatch) {
+              const pId = parseInt(pMatch[1]);
+              const imgId = String(parseInt(pMatch[2]));
+              const passage = (parsed.passages || []).find(p => Number(p.id) === pId);
+              if (passage) {
+                if (!passage.images || Array.isArray(passage.images) || typeof passage.images !== 'object') {
+                  const oldArr = Array.isArray(passage.images) ? passage.images : [];
+                  passage.images = {};
+                  oldArr.forEach((item, i) => {
+                    if (typeof item === 'string') passage.images[String(i + 1)] = item;
+                    else if (item && item.url) passage.images[String(item.id || (i + 1))] = item.url;
+                  });
+                }
+                passage.images[imgId] = base64;
+
+                const placeholderRegex = new RegExp(
+                  '\\[{1,2}\\s*IMG[\\_\\s-]?' + imgId + '\\s*(?:[:|][^\\]]*?)?\\]{1,2}|\\{\\{\\s*img[\\_\\s-]?' + imgId + '\\s*(?:[:|][^}]*?)?\\}\\}',
+                  'i'
+                );
+                if (!placeholderRegex.test(passage.content || '')) {
+                  passage.content = (passage.content || '') + `<p>[IMG_${imgId}]</p>`;
+                }
+              }
+              continue;
+            }
+
+            const qMatch = file.name.match(/^(\d+)\./);
+            if (qMatch) {
+              const qNum = parseInt(qMatch[1]);
+              const q = parsed.questions.find(x => Number(x.question_number || x.id) === qNum);
+              if (q) {
+                q.figure_url = base64;
+                q.figure_bbox = null;
+                q.pdf_page = null;
+              }
+            }
+          }
+        }
+
+        const res = await api('/api/exams', {
+          action: 'create_exam',
+          title: parsed.title,
+          code: parsed.code,
+          type: parsed.type,
+          folder: parsed.folder,
+          duration: parsed.duration,
+          passages: parsed.passages,
+          questions: parsed.questions
+        });
+
+        if (!res || !res.ok) throw new Error(res?.reason || 'Lỗi tạo đề');
+
+        toast(`Đã khắc đề "${parsed.title}" (${parsed.questions.length} câu • ${parsed.type})`, 'success');
+        document.getElementById('exam-json-input').value = '';
+        if (document.getElementById('manualImages')) document.getElementById('manualImages').value = '';
+        await loadExamsAdmin();
+      } catch (e) {
+        toast('Lỗi: ' + (e.message || e), 'error');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i class="fa-solid fa-stamp"></i> Khắc Đề';
+        }
+      }
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Không đọc được file ảnh: ' + (file.name || '')));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('File ảnh không hợp lệ: ' + (file.name || '')));
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const MAX_WIDTH = 1400;
+            let scale = 1;
+            if (img.width > MAX_WIDTH) scale = MAX_WIDTH / img.width;
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            let dataUrl = canvas.toDataURL('image/webp', 0.92);
+            if (!dataUrl.startsWith('data:image/webp')) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+            }
+            resolve(dataUrl);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function loadAdminNotices() {
+      try {
+        const res = await api('/api/notices', { action: 'list', _t: Date.now() }, { method: 'GET' });
+        if (res?.event_banner) {
+          const eb = res.event_banner;
+          const enEl = document.getElementById('evt-enabled');
+          if (enEl) enEl.checked = !!eb.enabled;
+          if (document.getElementById('evt-badge')) document.getElementById('evt-badge').value = eb.badge || '';
+          if (document.getElementById('evt-date')) document.getElementById('evt-date').value = eb.date_tag || '';
+          if (document.getElementById('evt-title')) document.getElementById('evt-title').value = eb.title || '';
+          if (document.getElementById('evt-cta-label')) document.getElementById('evt-cta-label').value = eb.cta_label || '';
+          if (document.getElementById('evt-cta-url')) document.getElementById('evt-cta-url').value = eb.cta_url || '';
+        }
+        document.getElementById('notices-admin-list').innerHTML = (res?.notices || []).map(n => `
+          <div class="p-3 bg-white border border-[var(--border)] rounded-lg flex justify-between items-center">
+            <span class="text-sm text-gray-800"><b>${escapeHtml(n.title)}:</b> ${escapeHtml(n.content)}</span>
+            <button data-id="${escapeHtml(n.id)}" onclick="deleteNotice(this.dataset.id)" class="text-red-600 hover:text-red-800"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `).join('');
+      } catch (e) {}
+    }
+
+    async function saveAdminEventBanner() {
+      try {
+        const res = await api('/api/notices', {
+          action: 'set_event_banner',
+          enabled: !!document.getElementById('evt-enabled')?.checked,
+          badge: document.getElementById('evt-badge')?.value.trim() || 'ĐẶC QUYỀN TÔNG MÔN',
+          date_tag: document.getElementById('evt-date')?.value.trim() || '',
+          title: document.getElementById('evt-title')?.value.trim() || '',
+          cta_label: document.getElementById('evt-cta-label')?.value.trim() || '',
+          cta_url: document.getElementById('evt-cta-url')?.value.trim() || ''
+        });
+        if (res?.ok) {
+          toast(res.message || 'Đã cập nhật Banner Sự Kiện!', 'success');
+          if (typeof mountEventBannerUI === 'function') mountEventBannerUI(res.event_banner);
+        }
+      } catch (e) {
+        toast('Lỗi lưu Banner Sự Kiện: ' + (e.message || e), 'error');
+      }
+    }
+
+    async function postNotice() {
+      const content = document.getElementById('notice-content').value.trim();
+      if (!content) return;
+      const adminName = window.currentUser?.name || window.currentUser?.email?.split('@')[0] || 'Admin';
+      try {
+        await api('/api/notices', { action: 'create', title: adminName, content });
+        document.getElementById('notice-content').value = '';
+        toast('Đã đăng thông báo!', 'success');
+        await loadAdminNotices();
+      } catch (e) {
+        toast('Lỗi đăng thông báo: ' + (e.message || e), 'error');
+      }
+    }
+
+    async function deleteNotice(id) {
+      try {
+        await api('/api/notices', { action: 'delete', id });
+        toast('Đã xóa thông báo!', 'success');
+        await loadAdminNotices();
+      } catch (e) {
+        toast('Lỗi xóa thông báo: ' + (e.message || e), 'error');
+      }
+    }
+
+    async function initExamDropdown() {
+      const sel = document.getElementById('exam-rank-select');
+      let exams = [];
+      try {
+        const res = await api('/api/exams', { action: 'list' }, { method: 'GET' });
+        exams = res?.exams || res?.data || (Array.isArray(res) ? res : []);
+      } catch (e) {}
+
+      if (!exams.length) {
+        sel.innerHTML = '<option value="">Chưa có đề nào</option>';
+        const tbody = document.getElementById('exam-rank-tbody');
+        if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="p-6 text-center text-gray-500">Chưa có đề thi nào để xếp hạng</td></tr>';
+        return;
+      }
+
+      sel.innerHTML = exams.map(ex => `<option value="${escapeHtml(ex.id)}">${escapeHtml(ex.title || ex.id)}</option>`).join('');
+      if (exams[0]) loadExamLeaderboard(exams[0].id);
+    }
+
+    async function loadExamLeaderboard(examId) {
+      if (!examId) return;
+      const tbody = document.getElementById('exam-rank-tbody');
+      let rows = [];
+      try {
+        const res = await api('/api/exams', { action: 'exam_leaderboard', id: examId, _t: Date.now() }, { method: 'GET' });
+        rows = res?.leaderboard || res?.data || (Array.isArray(res) ? res : []);
+      } catch (e) {
+        tbody.innerHTML = '<tr><td colspan="4" class="p-6 text-center text-red-500">Không tải được bảng xếp hạng.</td></tr>';
+        return;
+      }
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="p-6 text-center text-[var(--text-muted)]">Chưa có đệ tử nào hoàn thành đề này.</td></tr>';
+        return;
+      }
+
+      function formatSolveSec(sec) {
+        const s = Math.max(0, Math.round(Number(sec) || 0));
+        if (!s) return '';
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const rem = s % 60;
+        if (h > 0) return `${h}g ${String(m).padStart(2, '0')}p ${String(rem).padStart(2, '0')}s`;
+        return `${m}p ${String(rem).padStart(2, '0')}s`;
+      }
+
+      tbody.innerHTML = rows.map((r, i) => {
+        const rank = i + 1;
+        const name = r.username || r.name || r.email || 'Đạo Hữu';
+        const scoreText = `${r.correct_count || 0} / ${r.total_count || 0}`;
+        const durStr = formatSolveSec(r.duration_sec);
+        const dateStr = formatDate(r.submitted_at || r.submittedAt);
+        const timeText = durStr ? `${durStr} • ${dateStr}` : (r.duration || dateStr);
+        const rankBadge = rank === 1
+          ? '<span class="px-2.5 py-0.5 rounded bg-amber-400 text-slate-950 font-extrabold">#1</span>'
+          : rank === 2
+            ? '<span class="px-2.5 py-0.5 rounded bg-slate-300 text-slate-950 font-extrabold">#2</span>'
+            : rank === 3
+              ? '<span class="px-2.5 py-0.5 rounded bg-amber-700 text-white font-extrabold">#3</span>'
+              : `<span class="dao-rank-num">#${rank}</span>`;
+        
+        return `
+          <tr class="dao-rank-row transition">
+            <td class="p-4 text-center font-mono font-bold">${rankBadge}</td>
+            <td class="p-4 text-[var(--text-main)] font-semibold">${escapeHtml(name)}</td>
+            <td class="p-4 text-center font-mono font-bold dao-rank-score">${scoreText}</td>
+            <td class="p-4 text-right text-xs text-[var(--text-muted)]">${escapeHtml(timeText)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderCloakAdminPanelUI() {
+      const badge = document.getElementById('cloak-live-status-badge');
+      const btnOpen = document.getElementById('btn-cloak-open');
+      const btnCloak = document.getElementById('btn-cloak-enable');
+      const isCloaked = _cloakAdminState.mode === 'clock';
+      if (badge) {
+        badge.className = isCloaked
+          ? 'px-3 py-1 rounded-full bg-red-100 border border-red-300 text-red-800 text-xs font-extrabold'
+          : 'px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-extrabold';
+        badge.textContent = isCloaked ? '🔴 Đại Trận Đang Bật (Ẩn Thế 404)' : '🟢 Sơn Môn Đang Mở (Bình thường)';
+      }
+      if (btnOpen && btnCloak) {
+        btnOpen.className = isCloaked ? 'btn-dao btn-ghost flex-1' : 'btn-dao btn-gold flex-1 ring-2 ring-amber-400';
+        btnCloak.className = isCloaked ? 'btn-dao btn-crimson flex-1 ring-2 ring-red-400' : 'btn-dao btn-ghost flex-1';
+      }
+
+      const gate = _cloakAdminState.gate || { enabled: false, token: '' };
+      const gatePill = document.getElementById('cloak-gate-status-pill');
+      const gateInput = document.getElementById('cloak-gate-url-input');
+      const gateToggleBtn = document.getElementById('btn-toggle-cloak-gate');
+      const fullGateUrl = (gate.enabled && gate.token)
+        ? `${window.location.origin}/?gate=${encodeURIComponent(gate.token)}`
+        : '';
+
+      if (gatePill) {
+        gatePill.className = gate.enabled
+          ? 'px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-bold'
+          : 'px-3 py-1 rounded-full bg-gray-100 border border-gray-300 text-gray-600 text-xs font-bold';
+        gatePill.textContent = gate.enabled ? 'Mật đạo: Đang Mở' : 'Mật đạo: Đang Đóng';
+      }
+      if (gateInput) {
+        gateInput.value = fullGateUrl || (gate.token ? 'Mật đạo đang đóng (bấm Mở Mật Đạo để kích hoạt)' : 'Chưa khai mở Mật Đạo Sơn Môn (bấm Mở Mật Đạo hoặc Đổi Phù Lục Mới)');
+      }
+      if (gateToggleBtn) {
+        gateToggleBtn.innerHTML = gate.enabled
+          ? '<i class="fa-solid fa-lock"></i> Đóng Mật Đạo'
+          : '<i class="fa-solid fa-door-open"></i> Mở Mật Đạo';
+      }
+      updateCloakImmuneCountersUI();
+    }
+
+    async function loadCloakAdminStatus() {
+      if (!isSuperAdminUser) return;
+      try {
+        const res = await api('/api/cloak', { _t: Date.now() }, { method: 'GET' });
+        if (res && res.ok) {
+          _cloakAdminState.mode = res.mode === 'clock' ? 'clock' : 'normal';
+          _cloakAdminState.gate = res.gate || { enabled: false, token: '', updated_at: 0 };
+        }
+      } catch {}
+      renderCloakAdminPanelUI();
+    }
+
+    async function setCloakMode(mode) {
+      try {
+        const key = prompt('Nhập Mật Ấn Hộ Sơn Đại Trận:');
+        if (!key) return;
+        const res = await api('/api/cloak', { action: 'set_mode', key: key, mode: mode });
+        _cloakAdminState.mode = res?.mode || (mode === 'clock' ? 'clock' : 'normal');
+        renderCloakAdminPanelUI();
+        toast(_cloakAdminState.mode === 'clock' ? 'Đã KHAI MỞ Hộ Sơn Đại Trận (chỉ Chưởng Môn & Đệ tử có Lệnh Bài mới vào được)!' : 'Đã MỞ CỬA Sơn Môn trở lại bình thường!', 'success');
+      } catch (e) { toast(e.message, 'error'); }
+    }
+
+    async function toggleCloakGate() {
+      if (!isSuperAdminUser) return;
+      const nextEnable = !(_cloakAdminState.gate && _cloakAdminState.gate.enabled);
+      try {
+        const res = await api('/api/cloak', { action: 'toggle_gate', enabled: nextEnable });
+        if (res && res.gate) _cloakAdminState.gate = res.gate;
+        renderCloakAdminPanelUI();
+        toast(res?.message || 'Đã cập nhật trạng thái Mật Đạo Sơn Môn!', 'success');
+      } catch (e) {
+        toast('Lỗi: ' + (e.message || e), 'error');
+      }
+    }
+
+    async function rotateCloakGateToken() {
+      if (!isSuperAdminUser) return;
+      if (_cloakAdminState.gate?.token && !confirm('Khắc Phù Lục mới sẽ phế bỏ ngay lập tức đường dẫn mật đạo cũ. Tiếp tục?')) return;
+      try {
+        const res = await api('/api/cloak', { action: 'rotate_gate' });
+        if (res && res.gate) _cloakAdminState.gate = res.gate;
+        renderCloakAdminPanelUI();
+        toast(res?.message || 'Đã khắc Phù Lục Mật Đạo mới!', 'success');
+      } catch (e) {
+        toast('Lỗi: ' + (e.message || e), 'error');
+      }
+    }
+
+    async function copyCloakGateUrl() {
+      const gate = _cloakAdminState.gate;
+      if (!gate || !gate.enabled || !gate.token) {
+        return toast('Hãy bấm "Mở Mật Đạo" trước khi sao chép đường dẫn!', 'warning');
+      }
+      const url = `${window.location.origin}/?gate=${encodeURIComponent(gate.token)}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        toast('Đã sao chép đường dẫn Mật Đạo Sơn Môn!', 'success');
+      } catch {
+        const inp = document.getElementById('cloak-gate-url-input');
+        if (inp) { inp.select(); document.execCommand('copy'); }
+        toast('Đã sao chép đường dẫn Mật Đạo Sơn Môn!', 'success');
+      }
+    }
+
+    function toggleF12Protection() {
+      const allow = localStorage.getItem('daidao_allow_f12') === 'true';
+      localStorage.setItem('daidao_allow_f12', (!allow).toString());
+      toast(`Đã ${!allow ? 'tắt' : 'bật'} bảo vệ F12!`, 'success');
+      setTimeout(() => location.reload(), 1000);
+    }
+
+    function toggleGeminiPrompt() {
+      const pre = document.getElementById('gemini-prompt-text');
+      const label = document.getElementById('toggle-prompt-text');
+      const btn = document.getElementById('btn-toggle-prompt');
+      if (pre.classList.contains('hidden')) {
+        pre.classList.remove('hidden');
+        label.textContent = 'Ẩn Prompt';
+        btn.querySelector('i').className = 'fa-solid fa-eye-slash';
+      } else {
+        pre.classList.add('hidden');
+        label.textContent = 'Hiện Prompt';
+        btn.querySelector('i').className = 'fa-solid fa-eye';
+      }
+    }
+
+    function copyGeminiPrompt() {
+      const text = document.getElementById('gemini-prompt-text').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        toast('Đã copy Prompt Gemini!', 'success');
+      }).catch(() => {
+        toast('Không tự copy được, vui lòng bôi đen vùng prompt và bấm Ctrl+C!', 'warning');
+      });
+    }
+
+    let _fyAdminDraft = { enabled_for_super: true, allow_all_users: false, avatar_url: '' };
+    let _fyCustomQuotes = [];
+
+    const FY_CATEGORY_META = {
+      universal: { label: 'Dùng chung mọi hoàn cảnh', badge: 'bg-purple-100 text-purple-800 border-purple-300', desc: 'Áp dụng xoay vòng cho mọi học sinh ở bất kỳ trạng thái nào.' },
+      no_exam: { label: 'Chưa có bài thi', badge: 'bg-amber-100 text-amber-800 border-amber-300', desc: 'Học sinh chưa làm đề nào (examCount = 0), sợ lộ điểm thấp, đứng ngoài quan sát.' },
+      lazy_days: { label: 'Bỏ bê nhiều ngày', badge: 'bg-red-100 text-red-700 border-red-300', desc: 'Học sinh đã bỏ bê từ 3 ngày trở lên không chạm vào đề thi nào.' },
+      heavy_mistakes: { label: 'Tâm ma nặng (Sai nhiều)', badge: 'bg-rose-100 text-rose-800 border-rose-300', desc: 'Làm bài ẩu, độ chính xác thấp (<65%) và tồn đọng nhiều câu sai trong Sổ Tay Tâm Ma.' },
+      no_today: { label: 'Hôm nay chưa luyện', badge: 'bg-orange-100 text-orange-800 border-orange-300', desc: 'Hôm nay chưa hoàn thành đề nào hoặc vừa làm đứt chuỗi ngày tu luyện (streak).' },
+      need_breakthrough: { label: 'Cần bứt phá điểm số', badge: 'bg-blue-100 text-blue-800 border-blue-300', desc: 'Hôm nay đã làm đề nhưng tỷ lệ đúng trung bình mới đạt mức tầm thường (<78%).' },
+      strong_mind: { label: 'Đạo tâm vững chãi', badge: 'bg-emerald-100 text-emerald-800 border-emerald-300', desc: 'Đang giữ chuỗi tốt và độ chính xác cao (>=78%) — răn đe tuyệt đối không được kiêu ngạo tự mãn.' }
+    };
+
+    function buildFyGeminiPrompt() {
+      const cat = document.getElementById('fy-prompt-cat')?.value || 'all_mix';
+      const tone = document.getElementById('fy-prompt-tone')?.value || 'balanced';
+      const count = Number(document.getElementById('fy-prompt-count')?.value) || 15;
+
+      const toneInstruction = {
+        balanced: 'Sắc lạnh, trực diện, tàn khốc bóc trần sự lười nhác/ngụy biện nhưng đồng thời khơi dậy đại nghị lực và hành động thực tế đúng nguyên tác Cổ Chân Nhân.',
+        harsh: 'CỰC GẮT, ĐỘC MIỆNG & LẠNH LÙNG TÀN NHẪN: Chửi thẳng mặt không chút nể nang sự yếu đuối, thói trì hoãn, sự tự lừa dối bản thân và ảo tưởng hão huyền của kẻ phàm phu; dùng lời lẽ sắc như đao cắt thẳng vào lòng tự ái để buộc người đọc tỉnh ngộ (vẫn giữ khí chất bậc Ma Tôn uy nghiêm, tuyệt đối không văng tục chợ búa).',
+        philosophical: 'TRIẾT LÝ MA ĐẠO THÂM SÂU: Tâm cảnh tĩnh lặng như băng tuyết vạn năm và mặt nước cổ giếng, nhìn thấu quy luật cá lớn nuốt cá bé của kỳ thi, dùng nhân sinh quan 500 năm phong sương để truyền ý chí tiến bước không lùi.'
+      }[tone] || '';
+
+      const catInstruction = cat === 'all_mix'
+        ? `Hãy tạo tổng cộng ${count} câu thoại, phân bổ ĐỀU cho cả 7 mã "category" sau: "no_exam", "lazy_days", "heavy_mistakes", "no_today", "need_breakthrough", "strong_mind", và "universal".`
+        : `Hãy tạo tổng cộng ${count} câu thoại, TẤT CẢ đều tập trung sâu vào duy nhất mã "category": "${cat}" (${FY_CATEGORY_META[cat]?.label || cat} — ${FY_CATEGORY_META[cat]?.desc || ''}).`;
+
+      return `Bạn là một nhà biên kịch am hiểu sâu sắc nhất về tiểu thuyết "Cổ Chân Nhân" (Reverend Insanity) và nhân vật chính Cổ Nguyệt Phương Nguyên (Đại Ái Tiên Tôn / Luyện Thiên Ma Tôn). Nhiệm vụ của bạn là viết bộ câu thoại cảnh cáo sự lười nhác, chửi tỉnh sự trì hoãn và truyền động lực thực chiến cho học sinh đang ôn thi Đánh giá Tư duy (TSA) trên nền tảng tu tiên học tập "Đại Đạo Chi Thượng", sau đó xuất ra MỘT KHỐI JSON DUY NHẤT để nạp thẳng vào hệ thống web.
+
+### PHẦN 1: BẮT BUỘC ĐỌC RÕ & NHẬP TÂM TÍNH CÁCH NHÂN VẬT PHƯƠNG NGUYÊN TRƯỚC KHI VIẾT
+Trước khi sinh ra bất kỳ câu chữ nào, bạn PHẢI nghiên cứu kỹ và bám sát tuyệt đối tâm lý, nhân sinh quan, sở thích và khí chất của Cổ Nguyệt Phương Nguyên:
+1. Coi trọng THỰC LỰC và LỢI ÍCH THỰC TẾ trên hết:
+   - Phương Nguyên khinh bỉ tận xương tủy đạo đức giả tạo, cảm xúc yếu đuối nhất thời, nước mắt hối hận muộn màng hay những lời hứa suông rẻ tiền kiểu "tối nay ta sẽ học", "ngày mai ta sẽ làm đề".
+   - Trong thế giới khảo thí cá lớn nuốt cá bé, chỉ có điểm số thật, số đề đã phá giải và lỗ hổng kiến thức đã lấp đầy mới là chân lý duy nhất. Mọi lời tự an ủi "ta đã cố gắng hết sức rồi" khi điểm vẫn thấp đều chỉ là lớp mặt nạ che đậy sự bất tài và lười nhác.
+2. Ghét cay ghét đắng sự DO DỰ, ẢO TƯỞNG và TỰ LỪA DỐI BẢN THÂN:
+   - Bóc trần thẳng thừng tâm lý học sinh giả vờ chăm chỉ (ngồi vào bàn mở sách cho yên tâm nhưng đầu óc rỗng tuếch, lướt mạng trì hoãn, sợ bấm làm đề vì hèn nhát không dám đối diện điểm số thật, hoặc cắm đầu làm đề mới lấy số lượng mà bỏ mặc câu sai chất đống).
+3. ĐẠI NGHỊ LỰC & TÂM CẢNH TĨNH NHƯ CỔ GIẾNG:
+   - Không cần "cảm hứng" mới học — cảm hứng là thứ rác rưởi chỉ dành cho kẻ phàm phu. Bậc chân nhân dù mệt mỏi, chán ghét hay thất bại vạn lần ánh mắt vẫn lạnh như băng, ngã ở câu nào đứng dậy mổ xẻ tận gốc câu đó, bước đi trên Nghịch Lưu Hà vạn trượng tuyệt không lùi nửa bước. ("Hôm nay ta dẫm trên cỏ dại, ngày sau ta đạp trên núi sông!").
+4. Cách xưng hô & Giọng văn bắt buộc:
+   - Xưng "Ta" — gọi người học là "ngươi" (có thể nhấn mạnh bằng "kẻ phàm phu", "hạng tầm thường" khi chửi thẳng sự lười biếng).
+   - Sắc thái yêu cầu lần này: ${toneInstruction}
+   - Hòa quyện tự nhiên ngôn từ tu tiên Cổ giới (tu vi, đạo tâm, trận pháp, Tâm Ma, đại kiếp khảo thí, bảng vàng, đá lót đường) với thực tế ôn thi TSA (làm đề Toán - Đọc hiểu - Khoa học, sửa câu sai, giữ chuỗi ngày). Không viết kiểu sách self-help sáo rỗng, không dùng tiếng lóng hiện đại kệch cỡm.
+
+### PHẦN 2: YÊU CẦU SỐ LƯỢNG, NGỮ CẢNH & BIẾN ĐỘNG TÙY CHỌN
+- ${catInstruction}
+- Bảng ý nghĩa chính xác của 7 mã "category" hợp lệ:
+  + "no_exam": Chưa làm bất kỳ đề thi nào trên hệ thống, đứng ngoài chần chừ sợ lộ thực lực kém.
+  + "lazy_days": Đã bỏ bê nhiều ngày liên tiếp không làm đề (có thể chèn biến {daysSinceLast} để tự hiện số ngày bỏ bê, hoặc viết câu cảnh cáo sự đứt quãng).
+  + "heavy_mistakes": Làm bài hời hợt, tỷ lệ đúng thấp, tồn đọng nhiều câu sai trong Sổ Tay Tâm Ma chưa chịu sửa (có thể chèn biến {mistakes} cho số câu sai và {avgPct}% cho độ chính xác TB).
+  + "no_today": Hôm nay vẫn chưa hoàn thành bài thi nào, trì hoãn hoặc làm đứt chuỗi ngày tu luyện (có thể chèn {daysToExam} cho số ngày còn lại trước kỳ thi hoặc {streak} cho chuỗi ngày).
+  + "need_breakthrough": Hôm nay đã làm bài nhưng điểm trung bình còn tầm thường (<78%), cần mài sắc độ chính xác, không được an phận.
+  + "strong_mind": Đang có chuỗi ngày và điểm số cao (>=78%), khen ngợi ngắn gọn lạnh lùng rồi lập tức cảnh cáo sự kiêu ngạo tự mãn trước khi kỳ thi thật ngã ngũ.
+  + "universal": Câu chửi rủa sự lười nhác & triết lý truyền động lực Cổ Chân Nhân dùng chung được cho MỌI hoàn cảnh.
+- LƯU Ý VỀ CON SỐ: Tuyệt đối KHÔNG tự bịa số ngày cố định (như "bỏ bê 5 ngày" hay "còn 30 ngày") trừ khi dùng đúng tên biến đặt trong ngoặc nhọn: {daysToExam}, {daysSinceLast}, {mistakes}, {avgPct}, {streak}, {examCount}.
+
+### PHẦN 3: CẤU TRÚC JSON ĐẦU RA BẮT BUỘC (SCHEMA)
+Trả về DUY NHẤT một khối \`\`\`json ... \`\`\` hợp lệ theo đúng cấu trúc sau, không giải thích dài dòng bên ngoài:
+{
+  "quotes": [
+    {
+      "category": "lazy_days",
+      "quote": "Lời thoại chính của Phương Nguyên (khoảng 2 - 4 câu đanh thép, giàu hình ảnh và sát tâm lý nhân vật, không bọc dấu ngoặc kép thừa ở hai đầu)...",
+      "sub": "Một câu mệnh lệnh/chốt hạ ngắn gọn dưới 25 từ thúc giục hành động ngay lập tức."
+    }
+  ]
+}`;
+    }
+
+    function updateFyGeminiPrompt() {
+      const pre = document.getElementById('fy-gemini-prompt-text');
+      if (pre) pre.textContent = buildFyGeminiPrompt();
+    }
+
+    function toggleFyGeminiPrompt() {
+      const pre = document.getElementById('fy-gemini-prompt-text');
+      const label = document.getElementById('toggle-fy-prompt-text');
+      const btn = document.getElementById('btn-toggle-fy-prompt');
+      if (!pre) return;
+      if (!pre.textContent) pre.textContent = buildFyGeminiPrompt();
+      if (pre.classList.contains('hidden')) {
+        pre.classList.remove('hidden');
+        if (label) label.textContent = 'Ẩn Prompt';
+        if (btn?.querySelector('i')) btn.querySelector('i').className = 'fa-solid fa-eye-slash';
+      } else {
+        pre.classList.add('hidden');
+        if (label) label.textContent = 'Hiện Prompt';
+        if (btn?.querySelector('i')) btn.querySelector('i').className = 'fa-solid fa-eye';
+      }
+    }
+
+    function copyFyGeminiPrompt() {
+      const text = buildFyGeminiPrompt();
+      const pre = document.getElementById('fy-gemini-prompt-text');
+      if (pre) pre.textContent = text;
+      navigator.clipboard.writeText(text).then(() => {
+        toast('Đã copy Prompt tạo câu thoại Phương Nguyên! Hãy dán vào Gemini.', 'success');
+      }).catch(() => {
+        if (pre) pre.classList.remove('hidden');
+        toast('Không tự copy được, vui lòng bôi đen vùng Prompt và bấm Ctrl+C!', 'warning');
+      });
+    }
+
+    function renderCustomFyQuotesList() {
+      const pill = document.getElementById('fy-quotes-count-pill');
+      if (pill) pill.textContent = `Kho bổ sung: ${_fyCustomQuotes.length} câu`;
+      const clearBtn = document.getElementById('btn-clear-fy-quotes');
+      if (clearBtn) clearBtn.style.display = _fyCustomQuotes.length ? 'inline-flex' : 'none';
+
+      const wrap = document.getElementById('fy-custom-quotes-list');
+      if (!wrap) return;
+
+      const filterCat = document.getElementById('fy-quotes-filter-cat')?.value || 'all';
+      const list = filterCat === 'all'
+        ? _fyCustomQuotes
+        : _fyCustomQuotes.filter(q => (q.category || 'universal') === filterCat);
+
+      if (!list.length) {
+        wrap.innerHTML = `
+          <div class="p-6 rounded-xl border border-dashed border-[var(--border)] text-center text-xs text-[var(--text-muted)]">
+            ${_fyCustomQuotes.length === 0
+              ? 'Chưa có câu thoại bổ sung nào. Hãy Copy Prompt bên trên gửi cho Gemini rồi dán JSON vào để khắc thêm!'
+              : 'Không có câu thoại nào thuộc phân loại đang lọc.'}
+          </div>
+        `;
+        return;
+      }
+
+      wrap.innerHTML = list.map((item, idx) => {
+        const meta = FY_CATEGORY_META[item.category] || FY_CATEGORY_META.universal;
+        return `
+          <div class="p-3.5 rounded-xl bg-white/85 border border-[var(--border)] flex items-start justify-between gap-3">
+            <div class="space-y-1.5 min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-mono font-bold text-[var(--text-muted)]">#${idx + 1}</span>
+                <span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold uppercase tracking-wide ${meta.badge}">${escapeHtml(meta.label)}</span>
+                <code class="text-[10px] text-gray-400">${escapeHtml(item.category || 'universal')}</code>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-[var(--text-main)] leading-relaxed">“${escapeHtml(item.quote)}”</p>
+              <p class="text-xs text-[var(--text-muted)] italic">${escapeHtml(item.sub || '')}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="previewSingleFyQuote('${escapeHtml(item.id)}')" class="btn-dao btn-ghost !p-2 text-xs" title="Xem thử ngay trên Popup Phương Nguyên">
+                <i class="fa-solid fa-eye text-[var(--primary)]"></i>
+              </button>
+              <button type="button" onclick="deleteSingleFyQuote('${escapeHtml(item.id)}')" class="btn-dao btn-ghost !p-2 text-xs text-red-600 hover:border-red-400" title="Xóa câu thoại này">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function parseFyQuotesJsonText(rawText) {
+      let cleaned = String(rawText || '').trim();
+      if (!cleaned) throw new Error('Vui lòng dán nội dung JSON từ Gemini vào ô nhập!');
+      // Tự động bóc vỏ ```json ... ``` nếu người dùng copy nguyên khối từ Gemini
+      const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      if (fenceMatch && fenceMatch[1]) cleaned = fenceMatch[1].trim();
+
+      let parsed;
+      try {
+        parsed = JSON.parse(cleaned);
+      } catch (err) {
+        throw new Error('JSON không hợp lệ (' + err.message + '). Hãy kiểm tra dấu ngoặc hoặc copy lại toàn bộ khối JSON từ Gemini!');
+      }
+
+      if (Array.isArray(parsed)) return parsed;
+      if (parsed && typeof parsed === 'object') {
+        if (Array.isArray(parsed.quotes)) return parsed.quotes;
+        if (Array.isArray(parsed.items)) return parsed.items;
+        if (Array.isArray(parsed.data)) return parsed.data;
+        if (typeof parsed.quote === 'string') return [parsed];
+      }
+      throw new Error('JSON phải có dạng {"quotes": [...]} hoặc mảng [...] chứa các object có trường "quote"!');
+    }
+
+    async function importFyQuotesSubmit() {
+      if (!isSuperAdminUser) return toast('Chỉ Super Admin mới có quyền thêm câu thoại!', 'error');
+      const inputEl = document.getElementById('fy-quotes-json-input');
+      const replaceMode = !!document.getElementById('fy-quotes-replace-mode')?.checked;
+      let quotesArr;
+      try {
+        quotesArr = parseFyQuotesJsonText(inputEl?.value || '');
+      } catch (e) {
+        return toast(e.message, 'error');
+      }
+
+      const btn = document.getElementById('btn-import-fy-quotes');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await api('/api/admin', {
+          action: 'add_fang_yuan_quotes',
+          mode: replaceMode ? 'replace' : 'append',
+          quotes: quotesArr
+        });
+        if (!res || !res.ok) throw new Error(res?.message || res?.reason || 'Không thể lưu câu thoại');
+        _fyCustomQuotes = Array.isArray(res.custom_quotes) ? res.custom_quotes : [];
+        renderCustomFyQuotesList();
+        if (inputEl) inputEl.value = '';
+        if (typeof window.applySuperAdminFangYuanPreview === 'function') {
+          window.applySuperAdminFangYuanPreview(_fyAdminDraft, false, _fyCustomQuotes, _fyCustomQuotes[0] || null);
+        }
+        toast(res.message || `Đã thêm ${res.added_count} câu thoại Phương Nguyên!`, 'success');
+      } catch (e) {
+        toast('Lỗi nạp câu thoại: ' + (e.message || 'Không hợp lệ'), 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function previewSingleFyQuote(id) {
+      const found = _fyCustomQuotes.find(q => q.id === id);
+      if (!found) return;
+      if (!_fyAdminDraft.enabled_for_super) {
+        _fyAdminDraft.enabled_for_super = true;
+        syncFyAdminPanelUI();
+        saveFangYuanAdminConfig(true, 'Đã bật Popup để xem thử câu thoại!');
+      }
+      if (typeof window.applySuperAdminFangYuanPreview === 'function') {
+        window.applySuperAdminFangYuanPreview(_fyAdminDraft, true, _fyCustomQuotes, found);
+      }
+      toast('Đang hiển thị câu thoại vừa chọn ở góc dưới bên phải!', 'info');
+    }
+
+    async function deleteSingleFyQuote(id) {
+      if (!isSuperAdminUser || !id) return;
+      try {
+        const res = await api('/api/admin', { action: 'delete_fang_yuan_quote', id });
+        if (res && res.ok) {
+          _fyCustomQuotes = Array.isArray(res.custom_quotes) ? res.custom_quotes : [];
+          renderCustomFyQuotesList();
+          if (typeof window.applySuperAdminFangYuanPreview === 'function') {
+            window.applySuperAdminFangYuanPreview(_fyAdminDraft, false, _fyCustomQuotes);
+          }
+          toast('Đã xóa câu thoại khỏi kho bổ sung!', 'info');
+        }
+      } catch (e) {
+        toast('Lỗi xóa câu thoại: ' + (e.message || ''), 'error');
+      }
+    }
+
+    async function clearAllCustomFyQuotes() {
+      if (!isSuperAdminUser) return;
+      if (!_fyCustomQuotes.length) return;
+      if (!confirm(`Bạn có chắc muốn xóa toàn bộ ${_fyCustomQuotes.length} câu thoại Phương Nguyên bổ sung? (Các câu mặc định gốc vẫn giữ nguyên)`)) return;
+      try {
+        const res = await api('/api/admin', { action: 'clear_fang_yuan_quotes' });
+        if (res && res.ok) {
+          _fyCustomQuotes = [];
+          renderCustomFyQuotesList();
+          if (typeof window.applySuperAdminFangYuanPreview === 'function') {
+            window.applySuperAdminFangYuanPreview(_fyAdminDraft, false, []);
+          }
+          toast('Đã dọn sạch kho câu thoại bổ sung!', 'success');
+        }
+      } catch (e) {
+        toast('Lỗi dọn kho câu thoại: ' + (e.message || ''), 'error');
+      }
+    }
+
+    function syncFyAdminPanelUI() {
+      const superBtn = document.getElementById('fy-cfg-super-toggle');
+      const allBtn = document.getElementById('fy-cfg-all-toggle');
+      const avInput = document.getElementById('fy-cfg-avatar-input');
+      const pill = document.getElementById('fy-admin-status-pill');
+
+      if (superBtn) superBtn.classList.toggle('on', !!_fyAdminDraft.enabled_for_super);
+      if (allBtn) allBtn.classList.toggle('on', !!_fyAdminDraft.allow_all_users);
+      if (avInput) avInput.value = _fyAdminDraft.avatar_url || '';
+
+      if (pill) {
+        if (_fyAdminDraft.allow_all_users) {
+          pill.className = 'px-3 py-1 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-bold';
+          pill.textContent = 'Đang mở cho MỌI NGƯỜI DÙNG';
+        } else if (_fyAdminDraft.enabled_for_super) {
+          pill.className = 'px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold';
+          pill.textContent = 'Chỉ hiển thị cho SUPER ADMIN';
+        } else {
+          pill.className = 'px-3 py-1 rounded-full bg-gray-100 border border-gray-300 text-gray-600 text-xs font-bold';
+          pill.textContent = 'Đang tắt hoàn toàn';
+        }
+      }
+    }
+
+    async function loadFangYuanAdminConfig() {
+      if (!isSuperAdminUser) return;
+      if (window.currentUser && window.currentUser.fang_yuan_config) {
+        const initCfg = window.currentUser.fang_yuan_config;
+        _fyAdminDraft = {
+          enabled_for_super: initCfg.enabled_for_super !== false,
+          allow_all_users: initCfg.allow_all_users === true,
+          avatar_url: initCfg.avatar_url || ''
+        };
+        syncFyAdminPanelUI();
+      }
+      if (window.currentUser && Array.isArray(window.currentUser.fang_yuan_custom_quotes)) {
+        _fyCustomQuotes = window.currentUser.fang_yuan_custom_quotes;
+      }
+      updateFyGeminiPrompt();
+      renderCustomFyQuotesList();
+      try {
+        const res = await api('/api/admin', { action: 'get_fang_yuan_config' }, { method: 'GET' });
+        if (res && res.config) {
+          _fyAdminDraft = {
+            enabled_for_super: res.config.enabled_for_super !== false,
+            allow_all_users: res.config.allow_all_users === true,
+            avatar_url: res.config.avatar_url || ''
+          };
+        }
+        if (res && Array.isArray(res.custom_quotes)) {
+          _fyCustomQuotes = res.custom_quotes;
+        }
+      } catch {}
+      syncFyAdminPanelUI();
+      renderCustomFyQuotesList();
+    }
+
+    window._syncCungDienFyDraft = function(cfg) {
+      if (!cfg || typeof cfg !== 'object') return;
+      _fyAdminDraft = {
+        enabled_for_super: cfg.enabled_for_super !== false,
+        allow_all_users: cfg.allow_all_users === true,
+        avatar_url: cfg.avatar_url || ''
+      };
+      syncFyAdminPanelUI();
+    };
+
+    async function toggleFyAdminSwitch(which) {
+      if (!isSuperAdminUser) return toast('Chỉ Super Admin mới có quyền!', 'error');
+      if (which === 'super') _fyAdminDraft.enabled_for_super = !_fyAdminDraft.enabled_for_super;
+      if (which === 'all') _fyAdminDraft.allow_all_users = !_fyAdminDraft.allow_all_users;
+      syncFyAdminPanelUI();
+      if (typeof window.applySuperAdminFangYuanPreview === 'function') {
+        window.applySuperAdminFangYuanPreview(_fyAdminDraft, which === 'super' && _fyAdminDraft.enabled_for_super);
+      }
+      const customToast = which === 'super'
+        ? (_fyAdminDraft.enabled_for_super ? 'Đã BẬT Popup Phương Nguyên cho Super Admin!' : 'Đã TẮT Popup Phương Nguyên cho Super Admin!')
+        : (_fyAdminDraft.allow_all_users ? 'Đã MỞ Popup Phương Nguyên cho mọi người dùng!' : 'Đã KHÓA Popup Phương Nguyên với người dùng thường!');
+      await saveFangYuanAdminConfig(false, customToast);
+    }
+
+    function clearFyCustomAvatar() {
+      _fyAdminDraft.avatar_url = '';
+      const avInput = document.getElementById('fy-cfg-avatar-input');
+      if (avInput) avInput.value = '';
+      toast('Đã chọn lại tranh thủy mặc mặc định (bấm Lưu để áp dụng)!', 'info');
+    }
+
+    async function onUploadFyAvatarFile(input) {
+      const file = input?.files?.[0];
+      if (!file) return;
+      if (file.size > 4 * 1024 * 1024) {
+        input.value = '';
+        return toast('Ảnh quá lớn (tối đa 4MB)!', 'warning');
+      }
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Không đọc được file ảnh'));
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Ảnh không hợp lệ'));
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              const MAX = 260;
+              let w = img.width, h = img.height;
+              if (w > h && w > MAX) { h = Math.round(h * MAX / w); w = MAX; }
+              else if (h >= w && h > MAX) { w = Math.round(w * MAX / h); h = MAX; }
+              canvas.width = w;
+              canvas.height = h;
+              canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+              let out = canvas.toDataURL('image/webp', 0.82);
+              if (!out.startsWith('data:image/webp')) out = canvas.toDataURL('image/jpeg', 0.82);
+              resolve(out);
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+        _fyAdminDraft.avatar_url = dataUrl;
+        const avInput = document.getElementById('fy-cfg-avatar-input');
+        if (avInput) avInput.value = dataUrl;
+        toast('Đã nén ảnh chân dung thành công! Bấm Lưu để áp dụng.', 'success');
+      } catch (e) {
+        toast('Lỗi tải ảnh: ' + (e.message || ''), 'error');
+      } finally {
+        input.value = '';
+      }
+    }
+
+    async function saveFangYuanAdminConfig(openPreview = false, customToastMsg = '') {
+      if (!isSuperAdminUser) return toast('Chỉ Super Admin mới có quyền cấu hình!', 'error');
+      const avInput = document.getElementById('fy-cfg-avatar-input');
+      if (avInput) _fyAdminDraft.avatar_url = avInput.value.trim();
+
+      if (openPreview && !_fyAdminDraft.enabled_for_super) {
+        _fyAdminDraft.enabled_for_super = true;
+        syncFyAdminPanelUI();
+      }
+
+      const btn = document.getElementById('btn-save-fy-cfg');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await api('/api/admin', {
+          action: 'set_fang_yuan_config',
+          enabled_for_super: _fyAdminDraft.enabled_for_super,
+          allow_all_users: _fyAdminDraft.allow_all_users,
+          avatar_url: _fyAdminDraft.avatar_url
+        });
+        if (!res || !res.ok) throw new Error(res?.reason || 'Lưu thất bại');
+        _fyAdminDraft = {
+          enabled_for_super: res.config.enabled_for_super !== false,
+          allow_all_users: res.config.allow_all_users === true,
+          avatar_url: res.config.avatar_url || ''
+        };
+        syncFyAdminPanelUI();
+        if (typeof window.applySuperAdminFangYuanPreview === 'function') {
+          window.applySuperAdminFangYuanPreview(res.config, openPreview);
+        }
+        toast(customToastMsg || (openPreview ? 'Đã lưu cấu hình & bật hiển thị Popup Phương Nguyên!' : 'Đã lưu pháp chỉ cấu hình Phương Nguyên!'), 'success');
+      } catch (e) {
+        toast('Lỗi lưu cấu hình: ' + (e.message || 'Không hợp lệ'), 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initAdminPage);
+  </script>
+</body>
+</html>

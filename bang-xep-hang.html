@@ -1,0 +1,161 @@
+<!-- file: bang-xep-hang.html -->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phong Thần Bảng • Đại Đạo Chi Thượng</title>
+  <link rel="icon" type="image/png" href="https://i.ibb.co/qLFHMS5Y/H-c-gi-m-t-gi-a-m-y-n-i-Photoroom.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="/_app.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <div id="app-sidebar-backdrop" class="dao-sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
+    <aside id="app-sidebar" class="dao-sidebar"></aside>
+
+    <div class="dao-main">
+      <header id="app-topbar" class="dao-topbar"></header>
+
+      <main class="dao-content space-y-6">
+        <!-- CHỈ CÒN LẠI BẢNG XẾP HẠNG SỨC MẠNH -->
+        <section id="rank-panel-server" class="space-y-6">
+          <div id="podium-top3" class="grid grid-cols-1 md:grid-cols-3 gap-5 items-end"></div>
+
+          <div class="dao-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="dao-rank-thead text-[11px] sm:text-xs uppercase">
+                  <tr>
+                    <th class="py-3 px-2.5 sm:p-4 w-14 sm:w-20 text-center">Hạng</th>
+                    <th class="py-3 px-2.5 sm:p-4">Đạo Hữu</th>
+                    <th class="py-3 px-2 sm:p-4 hidden sm:table-cell">Cảnh Giới</th>
+                    <th class="py-3 px-2.5 sm:p-4 text-right whitespace-nowrap">Tu Vi</th>
+                  </tr>
+                </thead>
+                <tbody id="server-rank-tbody" class="dao-rank-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/_app.js"></script>
+  <script>
+    async function initLeaderboardPage() {
+      const user = await checkAuth(false);
+      if (!user) return;
+
+      renderAppShell('bang-xep-hang', 'Phong Thần Bảng', 'Vinh danh các bậc Đại Năng có tu vi cao nhất');
+      await loadServerLeaderboard();
+    }
+
+    async function loadServerLeaderboard() {
+      let list = [];
+      let loadFailed = false;
+      try {
+        const res = await api('/api/exams', { action: 'power_ranking', _t: Date.now() }, { method: 'GET' });
+        list = res?.leaderboard || res?.data || [];
+      } catch (e) { loadFailed = true; }
+
+      const podiumEl = document.getElementById('podium-top3');
+      const tbody = document.getElementById('server-rank-tbody');
+
+      if (!list.length) {
+        podiumEl.innerHTML = '';
+        tbody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-[var(--text-muted)]">${loadFailed ? 'Không tải được Phong Thần Bảng. Vui lòng thử lại sau.' : 'Chưa có đạo hữu nào trên Phong Thần Bảng.'}</td></tr>`;
+        return;
+      }
+
+      list = list.map(u => ({
+        ...u,
+        displayName: u.username || u.name || (u.email ? u.email.split('@')[0] : 'Đạo Hữu'),
+        totalExp: Number(u.qi_exp ?? u.exp ?? 0)
+      })).sort((a, b) => b.totalExp - a.totalExp);
+
+      const top3 = list.slice(0, 3);
+
+      podiumEl.innerHTML = top3.map((u, idx) => {
+        const rank = idx + 1;
+        const realm = getRealmInfo(u.totalExp);
+        const avatar = u.avatar || `https://api.dicebear.com/7.x/bottts-neutral/svg?seed=${encodeURIComponent(u.displayName)}`;
+        const frameClass = u.active_frame ? `frame-${u.active_frame}` : '';
+
+        const styles = {
+          1: { border: 'border-amber-400', badge: 'bg-amber-400 text-slate-950', title: '' },
+          2: { border: 'border-slate-300', badge: 'bg-slate-300 text-slate-950', title: '' },
+          3: { border: 'border-amber-700', badge: 'bg-amber-700 text-white', title: '' }
+        }[rank];
+
+        return `
+          <div class="dao-card dao-card-interactive p-6 text-center space-y-3 border-2 ${styles.border} ${rank === 1 ? 'md:-translate-y-2 shadow-2xl ring-2 ring-amber-400/30' : ''} fade-up fade-up-${rank}">
+            <span class="px-3 py-1 rounded-full text-xs font-bold ${styles.badge}">Hạng #${rank}  ${styles.title}</span>
+            <div class="mx-auto w-20 h-20 ${frameClass}">
+              <div class="avatar-frame-wrap w-full h-full">
+                <img src="${escapeHtml(avatar)}" class="w-full h-full rounded-full border-2 ${styles.border} object-cover shadow-lg" />
+              </div>
+            </div>
+            <div>
+              <div class="font-serif-dao font-bold text-lg sm:text-xl text-[var(--text-main)] break-words">${renderStyledUserName(u.displayName, u.active_name_fx)}</div>
+              <div class="text-xs font-semibold mt-1" style="color:${realm.color}">
+                <i class="fa-solid ${realm.icon} mr-1"></i>${escapeHtml(typeof getUserDisplayRealm === 'function' ? getUserDisplayRealm(u) : (u.realm_name || realm.name))}
+              </div>
+            </div>
+            <div class="text-lg font-mono font-bold dao-rank-score">${u.totalExp.toLocaleString('vi-VN')} EXP</div>
+          </div>
+        `;
+      }).join('');
+
+      tbody.innerHTML = list.map((u, idx) => {
+        const rank = idx + 1;
+        const realm = getRealmInfo(u.totalExp);
+        const isMe = u.is_me !== undefined
+          ? !!u.is_me
+          : !!(window.currentUser && (u.displayName === window.currentUser.name || u.displayName === window.currentUser.email || (u.email && u.email === window.currentUser.email)));
+        
+        const avatar = u.avatar || `https://api.dicebear.com/7.x/bottts-neutral/svg?seed=${encodeURIComponent(u.displayName)}`;
+        const frameClass = u.active_frame ? `frame-${u.active_frame}` : '';
+
+        const rankBadge = rank === 1
+          ? '<span class="px-2.5 py-1 rounded bg-amber-400 text-slate-950 font-bold">#1</span>'
+          : rank === 2
+          ? '<span class="px-2.5 py-1 rounded bg-slate-300 text-slate-950 font-bold">#2</span>'
+          : rank === 3
+          ? '<span class="px-2.5 py-1 rounded bg-amber-700 text-white font-bold">#3</span>'
+          : `<span class="font-mono dao-rank-num">#${rank}</span>`;
+
+        const dispRealm = typeof getUserDisplayRealm === 'function' ? getUserDisplayRealm(u) : (u.realm_name || realm.name);
+        return `
+          <tr class="dao-rank-row ${isMe ? 'is-me font-semibold' : ''} transition">
+            <td class="py-3 px-2.5 sm:p-4 text-center">${rankBadge}</td>
+            <td class="py-3 px-2.5 sm:p-4">
+              <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div class="w-8 h-8 shrink-0 ${frameClass}">
+                  <div class="avatar-frame-wrap w-full h-full">
+                    <img src="${escapeHtml(avatar)}" class="w-full h-full rounded-full border border-[var(--border)] object-cover" />
+                  </div>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-[var(--text-main)] font-medium truncate">${renderStyledUserName(u.displayName, u.active_name_fx)} ${isMe ? '<span class="text-xs text-[var(--primary)] font-bold ml-1">(Bạn)</span>' : ''}</div>
+                  <div class="sm:hidden text-[11px] font-semibold truncate mt-0.5" style="color:${realm.color}"><i class="fa-solid ${realm.icon} mr-1"></i>${escapeHtml(dispRealm)}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-2 sm:p-4 hidden sm:table-cell">
+              <span class="realm-badge" style="color:${realm.color}">
+                <i class="fa-solid ${realm.icon}"></i> ${escapeHtml(dispRealm)}
+              </span>
+            </td>
+            <td class="py-3 px-2.5 sm:p-4 text-right font-mono font-bold dao-rank-score whitespace-nowrap">${u.totalExp.toLocaleString('vi-VN')} EXP</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', initLeaderboardPage);
+  </script>
+</body>
+</html>

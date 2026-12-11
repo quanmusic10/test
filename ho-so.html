@@ -1,0 +1,965 @@
+<!-- file: ho-so.html -->
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hồ Sơ Bản Mệnh • Đại Đạo Chi Thượng</title>
+  <link rel="icon" type="image/png" href="https://i.ibb.co/qLFHMS5Y/H-c-gi-m-t-gi-a-m-y-n-i-Photoroom.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/_app.css" />
+  <style>
+    .pf-hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.52rem 0.95rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    html.dao-dark .pf-hero-pill {
+      background: #171720 !important;
+      border-color: rgba(255, 255, 255, 0.12) !important;
+      color: #f4f4f5 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .pf-hero-pill .pf-lbl {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    html.dao-dark .pf-hero-pill .pf-lbl {
+      color: #b4b4bc !important;
+    }
+    .pf-stones-val { color: #0284c7; font-weight: 800; }
+    html.dao-dark .pf-stones-val { color: #38bdf8 !important; }
+    .pf-exp-val { color: #b45309; font-weight: 800; }
+    html.dao-dark .pf-exp-val { color: #fbbf24 !important; }
+
+    .pf-tab-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.4rem;
+      border-radius: 16px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+    }
+    html.dao-dark .pf-tab-bar {
+      background: #14141c;
+      border-color: rgba(255, 255, 255, 0.10);
+    }
+    .pf-history-head {
+      background: var(--surface-solid);
+      border-bottom: 1px solid var(--border);
+    }
+    html.dao-dark .pf-history-head {
+      background: #15151e !important;
+      border-bottom-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    .pf-history-thead {
+      background: rgba(var(--primary-rgb), 0.06);
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+    html.dao-dark .pf-history-thead {
+      background: #1a1a24 !important;
+      color: #b4b4bc !important;
+      border-bottom-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    .pf-history-row {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.16s ease;
+    }
+    html.dao-dark .pf-history-row {
+      border-bottom-color: rgba(255, 255, 255, 0.06);
+    }
+    .pf-history-row:hover {
+      background: rgba(var(--primary-rgb), 0.05);
+    }
+    html.dao-dark .pf-history-row:hover {
+      background: rgba(255, 255, 255, 0.035);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <div id="app-sidebar-backdrop" class="dao-sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
+    <aside id="app-sidebar" class="dao-sidebar"></aside>
+    <div class="dao-main">
+      <header id="app-topbar" class="dao-topbar"></header>
+
+      <main class="dao-content space-y-6">
+        <section class="dao-card overflow-hidden relative">
+          <div class="h-40 sm:h-48 md:h-60 bg-slate-800 relative group cursor-pointer" onclick="document.getElementById('cover-input').click()">
+            <img id="pf-cover" src="" class="w-full h-full object-cover" />
+            <div class="hidden md:flex absolute inset-0 bg-black/45 items-center justify-center opacity-0 group-hover:opacity-100 transition">
+              <span class="keep-white px-3.5 py-1.5 rounded-full bg-black/60 text-white text-xs font-bold border border-white/20"><i class="fa-solid fa-camera mr-2"></i>Thay ảnh bìa</span>
+            </div>
+            <span class="keep-white md:hidden absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/60 text-white text-[11px] font-bold border border-white/25 backdrop-blur-sm flex items-center gap-1.5"><i class="fa-solid fa-camera"></i><span>Ảnh bìa</span></span>
+            <input type="file" id="cover-input" accept="image/*" class="hidden" onchange="uploadCover(this)" />
+          </div>
+
+          <div class="p-4 sm:p-6 md:p-8 relative">
+            <div class="flex flex-col md:flex-row items-center md:items-end gap-4 sm:gap-6 -mt-16 sm:-mt-20 md:-mt-24">
+              <div id="pf-avatar-holder" class="relative group cursor-pointer w-28 h-28 sm:w-32 sm:h-32 md:w-36 md:h-36 shrink-0" onclick="document.getElementById('avatar-input').click()">
+                <div class="avatar-frame-wrap w-full h-full">
+                  <img id="pf-avatar" src="" class="w-full h-full rounded-full object-cover border-4 border-white shadow-xl transition group-hover:opacity-60 relative z-10" />
+                </div>
+                <div class="absolute inset-0 z-20 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition pointer-events-none">
+                  <i class="fa-solid fa-camera text-white text-2xl"></i>
+                </div>
+                <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="uploadAvatar(this)" />
+                <div class="absolute -bottom-2 -right-2 z-30 bg-orange-500 text-white text-xs font-bold px-2.5 py-1 rounded-full border-2 border-white flex items-center gap-1 shadow-lg" title="Chuỗi ngày tu luyện">
+                  <i class="fa-solid fa-fire"></i> <span id="pf-streak">1</span>
+                </div>
+              </div>
+
+              <div class="flex-1 w-full text-center md:text-left space-y-2 pb-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                  <h2 id="pf-name" class="font-serif-dao text-xl sm:text-3xl font-bold text-[var(--text-main)] break-words">Đạo Hữu</h2>
+                  <span id="pf-realm-badge" class="realm-badge"><i class="fa-solid fa-spa"></i><span>Phàm Nhân</span></span>
+                </div>
+                <p id="pf-email" class="text-xs sm:text-sm text-[var(--text-muted)] font-medium truncate"></p>
+                
+                <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1">
+                  <div class="pf-hero-pill !px-3 !py-2 !text-xs sm:!text-sm">
+                    <i class="fa-solid fa-gem text-sky-400"></i>
+                    <span class="pf-lbl">Linh Thạch:</span>
+                    <span id="pf-stones" class="pf-stones-val num-font">0</span>
+                  </div>
+                  <div class="pf-hero-pill !px-3 !py-2 !text-xs sm:!text-sm">
+                    <i class="fa-solid fa-bolt text-amber-400"></i>
+                    <span class="pf-lbl">EXP:</span>
+                    <span id="pf-exp-total" class="pf-exp-val num-font">0</span>
+                  </div>
+                  <button type="button" onclick="document.getElementById('change-password-modal').classList.add('active')" class="pf-hero-pill !px-3 !py-2 !text-xs sm:!text-sm hover:border-[var(--primary)] cursor-pointer font-bold">
+                    <i class="fa-solid fa-key text-[var(--primary)]"></i>
+                    <span>Đổi Mật Khẩu</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- THANH CHUYỂN 2 MỤC: 1. THÔNG SỐ BẢN THÂN | 2. LỊCH SỬ LÀM BÀI -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="pf-tab-bar w-full sm:w-auto grid grid-cols-2 sm:inline-flex" role="tablist">
+            <button type="button" id="pf-tab-btn-stats" onclick="switchProfileMainTab('stats')" class="btn-dao btn-gold !py-2.5 !px-3 sm:!px-5 text-xs sm:text-sm">
+              <i class="fa-solid fa-chart-pie"></i>
+              <span>Thông Số Bản Thân</span>
+            </button>
+            <button type="button" id="pf-tab-btn-history" onclick="switchProfileMainTab('history')" class="btn-dao btn-ghost !py-2.5 !px-3 sm:!px-5 text-xs sm:text-sm">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+              <span>Lịch Sử Làm Bài</span>
+              <span id="pf-history-count-badge" class="ml-1 px-2 py-0.5 rounded-full bg-[var(--primary-light)] text-[var(--primary)] text-[11px] font-extrabold num-font">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- MỤC 1: THÔNG SỐ BẢN THÂN -->
+        <div id="pf-panel-stats" class="space-y-6">
+          <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="stat-tile !p-4">
+              <div class="stat-tile-icon"><i class="fa-solid fa-mountain-sun"></i></div>
+              <div class="min-w-0">
+                <div class="stat-tile-label">Cảnh Giới</div>
+                <div id="pf-ov-realm" class="stat-tile-num text-sm sm:text-base truncate">Linh Thai</div>
+              </div>
+            </div>
+            <div class="stat-tile !p-4">
+              <div class="stat-tile-icon"><i class="fa-solid fa-scroll"></i></div>
+              <div class="min-w-0">
+                <div class="stat-tile-label">Đề Đã Phá</div>
+                <div id="pf-ov-exams" class="stat-tile-num">0</div>
+              </div>
+            </div>
+            <div class="stat-tile !p-4">
+              <div class="stat-tile-icon"><i class="fa-solid fa-bullseye"></i></div>
+              <div class="min-w-0">
+                <div class="stat-tile-label">Độ Chính Xác TB</div>
+                <div id="pf-ov-acc" class="stat-tile-num">0%</div>
+              </div>
+            </div>
+            <div class="stat-tile !p-4">
+              <div class="stat-tile-icon"><i class="fa-solid fa-fire-flame-curved"></i></div>
+              <div class="min-w-0">
+                <div class="stat-tile-label">Kỷ Lục Chuỗi</div>
+                <div id="pf-ov-streak" class="stat-tile-num">0 ngày</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- NHẬT KÝ TU LUYỆN GITHUB HEATMAP (365 NGÀY) -->
+          <section class="dao-card p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-serif-dao text-lg sm:text-xl font-bold text-[var(--primary)] flex items-center gap-2">
+                  <i class="fa-solid fa-calendar-days"></i>
+                  <span>Nhật Ký Tu Luyện (365 Ngày)</span>
+                </h3>
+                <p class="text-xs text-[var(--text-muted)] mt-0.5">Mật độ phá giải trận pháp mỗi ngày — di chuột vào từng ô ngọc để xem chi tiết.</p>
+              </div>
+              <div id="hm-stats-row" class="flex flex-wrap items-center gap-2 text-xs font-bold"></div>
+            </div>
+
+            <div class="overflow-x-auto pb-2">
+              <div class="inline-block min-w-[680px]">
+                <div id="hm-months" class="flex text-[10px] font-semibold text-[var(--text-muted)] mb-1.5 pl-7"></div>
+                <div class="flex items-start gap-1.5">
+                  <div class="grid grid-rows-7 gap-[3px] text-[9px] text-[var(--text-muted)] font-semibold pr-1 leading-[12px]">
+                    <span></span><span>T2</span><span></span><span>T4</span><span></span><span>T6</span><span></span>
+                  </div>
+                  <div id="hm-grid" class="grid grid-flow-col grid-rows-7 gap-[3px]"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)] text-xs text-[var(--text-muted)]">
+              <span id="hm-hover-label" class="font-medium">Chạm hoặc di chuột vào ô ngày để tra cứu số trận đã phá.</span>
+              <div class="inline-flex items-center gap-1.5">
+                <span>Ít</span>
+                <span class="w-3 h-3 rounded-[3px] inline-block" style="background: rgba(148,163,184,0.22)"></span>
+                <span class="w-3 h-3 rounded-[3px] inline-block" style="background: rgba(var(--primary-rgb),0.28)"></span>
+                <span class="w-3 h-3 rounded-[3px] inline-block" style="background: rgba(var(--primary-rgb),0.50)"></span>
+                <span class="w-3 h-3 rounded-[3px] inline-block" style="background: rgba(var(--primary-rgb),0.74)"></span>
+                <span class="w-3 h-3 rounded-[3px] inline-block" style="background: rgb(var(--primary-rgb))"></span>
+                <span>Nhiều</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- HỆ THỐNG 36 THÀNH TỰU TU TIÊN (6 TAB • 5 PHẨM CHẤT) -->
+          <section class="dao-card p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="font-serif-dao text-lg sm:text-xl font-bold text-[var(--primary)] flex items-center gap-2">
+                  <i class="fa-solid fa-medal text-amber-500"></i>
+                  <span>Thành Tựu Đạo Lộ</span>
+                  <span id="ach-count-badge" class="px-2.5 py-0.5 rounded-full bg-[var(--primary-light)] text-[var(--primary)] border border-[var(--border)] text-xs font-extrabold num-font">0 / 36</span>
+                </h3>
+                <p class="text-xs text-[var(--text-muted)] mt-0.5">Hoàn thành các kỳ tích tu luyện để mở khóa danh vị và nhận thẳng Tu Vi (+EXP) thưởng thêm.</p>
+              </div>
+              <span id="ach-exp-earned" class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-600 text-xs font-extrabold num-font">+0 EXP Thành Tựu</span>
+            </div>
+
+            <div id="ach-tabs" class="flex gap-1.5 overflow-x-auto pb-1">
+              <button type="button" onclick="setAchTab('all')" id="achtab-all" class="btn-dao btn-gold !py-1.5 !px-3 text-xs shrink-0">Tất cả (36)</button>
+              <button type="button" onclick="setAchTab('tuluyen')" id="achtab-tuluyen" class="btn-dao btn-ghost !py-1.5 !px-3 text-xs shrink-0"><i class="fa-solid fa-fire"></i> Tu Luyện (7)</button>
+              <button type="button" onclick="setAchTab('chiendau')" id="achtab-chiendau" class="btn-dao btn-ghost !py-1.5 !px-3 text-xs shrink-0"><i class="fa-solid fa-khanda"></i> Chiến Đấu (7)</button>
+              <button type="button" onclick="setAchTab('kienthuc')" id="achtab-kienthuc" class="btn-dao btn-ghost !py-1.5 !px-3 text-xs shrink-0"><i class="fa-solid fa-book-open"></i> Kiến Thức (7)</button>
+              <button type="button" onclick="setAchTab('danhvong')" id="achtab-danhvong" class="btn-dao btn-ghost !py-1.5 !px-3 text-xs shrink-0"><i class="fa-solid fa-crown"></i> Danh Vọng (8)</button>
+              <button type="button" onclick="setAchTab('bicanh')" id="achtab-bicanh" class="btn-dao btn-ghost !py-1.5 !px-3 text-xs shrink-0"><i class="fa-solid fa-compass"></i> Bí Cảnh (7)</button>
+            </div>
+
+            <div id="ach-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+          </section>
+        </div>
+
+        <!-- MỤC 2: LỊCH SỬ LÀM BÀI -->
+        <div id="pf-panel-history" class="hidden space-y-4">
+          <section class="dao-card overflow-hidden">
+            <div class="pf-history-head p-4 sm:p-5 flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <h3 class="font-serif-dao text-lg sm:text-xl font-bold text-[var(--text-main)] flex items-center gap-2">
+                  <i class="fa-solid fa-clock-rotate-left text-[var(--primary)]"></i>
+                  <span>Lịch Sử Làm Bài</span>
+                </h3>
+                <p class="text-xs text-[var(--text-muted)] mt-0.5">Lưu 100 bài khảo thí gần nhất — bấm <strong>Xem lại bài làm</strong> để mở lại nguyên vẹn giao diện phòng thi đã chấm điểm & Chân Giải.</p>
+              </div>
+              <div class="relative w-full sm:w-64">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[var(--text-muted)]"></i>
+                <input id="pf-history-search" type="text" oninput="filterProfileHistory()" placeholder="Tìm tên đề đã làm..." class="dao-input !pl-8 !py-1.5 !text-xs" />
+              </div>
+            </div>
+            <div id="history-mobile" class="md:hidden"></div>
+            <div class="hidden md:block overflow-x-auto">
+              <table class="w-full min-w-[580px] text-left text-sm">
+                <thead class="pf-history-thead text-xs uppercase font-extrabold">
+                  <tr>
+                    <th class="p-4">Trận Pháp</th>
+                    <th class="p-4 text-center">Kết Quả</th>
+                    <th class="p-4 text-center">EXP / Linh Thạch</th>
+                    <th class="p-4 text-right">Thời Gian Nộp</th>
+                    <th class="p-4 text-center">Xem Bài Làm</th>
+                  </tr>
+                </thead>
+                <tbody id="history-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="change-password-modal" class="dao-modal-backdrop">
+    <div class="dao-modal max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <h3 class="font-serif-dao text-lg font-bold text-[var(--primary)] flex items-center gap-2">
+          <i class="fa-solid fa-key"></i>
+          <span>Đổi Mật Khẩu</span>
+        </h3>
+        <button onclick="document.getElementById('change-password-modal').classList.remove('active')" class="text-gray-400 hover:text-gray-700"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Mật khẩu hiện tại</label>
+          <input id="cp-old-pass" type="password" class="dao-input" placeholder="Nhập mật khẩu cũ..." />
+        </div>
+        <div>
+          <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Mật khẩu mới</label>
+          <input id="cp-new-pass" type="password" class="dao-input" placeholder="Nhập mật khẩu mới (ít nhất 6 ký tự)..." />
+        </div>
+        <div>
+          <label class="text-xs text-[var(--text-muted)] font-semibold block mb-1">Xác nhận mật khẩu mới</label>
+          <input id="cp-confirm-pass" type="password" class="dao-input" placeholder="Nhập lại mật khẩu mới..." />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-[var(--border)]">
+        <button onclick="document.getElementById('change-password-modal').classList.remove('active')" class="btn-dao btn-ghost">Hủy</button>
+        <button onclick="submitChangePassword()" id="btn-submit-password" class="btn-dao btn-gold">
+          <i class="fa-solid fa-check"></i> Xác Nhận
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="review-modal" class="dao-modal-backdrop">
+    <div class="dao-modal max-w-4xl p-0 overflow-hidden flex flex-col" style="height: 90vh;">
+      <div class="p-5 border-b border-[var(--border)] bg-slate-50 flex justify-between items-center shrink-0">
+        <div>
+          <h3 class="font-serif-dao text-xl font-bold text-[var(--primary)]" id="rv-title">Chi Tiết Bài Làm</h3>
+          <p class="text-sm text-slate-500 mt-1" id="rv-subtitle"></p>
+        </div>
+        <button onclick="document.getElementById('review-modal').classList.remove('active')" class="text-gray-400 hover:text-gray-700 w-8 h-8 rounded-full flex items-center justify-center bg-gray-200">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="rv-body" class="p-4 md:p-6 overflow-y-auto space-y-3 flex-1 bg-slate-50"></div>
+    </div>
+  </div>
+
+  <script src="/_app.js"></script>
+  <script>
+    let currentUserObj = null;
+
+    function safeNormalize(str) {
+      if (typeof str !== 'string') return str;
+      return str
+        .replace(/\\\\\(/g, () => '$').replace(/\\\\\)/g, () => '$')
+        .replace(/\\\\\[/g, () => '$$').replace(/\\\\\]/g, () => '$$')
+        .replace(/\\\(/g, () => '$').replace(/\\\)/g, () => '$')
+        .replace(/\\\[/g, () => '$$').replace(/\\\]/g, () => '$$');
+    }
+
+    async function initProfile() {
+      const user = await checkAuth(false);
+      if (!user) return;
+      currentUserObj = user;
+      
+      renderAppShell('ho-so', 'Hồ Sơ Bản Mệnh', 'Quản lý tu vi và lịch sử');
+
+      const u = {
+        name: user.name || 'Vô Danh Đạo Hữu',
+        email: user.email,
+        avatar: user.avatar || `https://api.dicebear.com/7.x/bottts-neutral/svg?seed=${encodeURIComponent(user.email)}`,
+        cover: user.cover || 'https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80&w=2000&auto=format&fit=crop',
+        exp: Number(user.qi_exp ?? user.exp ?? 0),
+        stones: Number(user.spirit_stones ?? user.spiritStones ?? 0),
+        streak: Number(user.streak ?? 0),
+        active_frame: user.active_frame || null
+      };
+
+      const nameEl = document.getElementById('pf-name');
+      const fxCls = typeof getNameFxClass === 'function' ? getNameFxClass(user.active_name_fx) : '';
+      nameEl.innerHTML = fxCls ? `<span class="${fxCls}">${escapeHtml(u.name)}</span>` : escapeHtml(u.name);
+      document.getElementById('pf-email').textContent = u.email;
+      document.getElementById('pf-cover').src = u.cover;
+      document.getElementById('pf-avatar').src = u.avatar;
+      document.getElementById('pf-exp-total').textContent = u.exp.toLocaleString('vi-VN');
+      document.getElementById('pf-stones').textContent = u.stones.toLocaleString('vi-VN');
+      document.getElementById('pf-streak').textContent = u.streak;
+
+      const realmInfo = getRealmInfo(u.exp);
+      const dispRealm = typeof getUserDisplayRealm === 'function' ? getUserDisplayRealm(user) : (user.realm_name || realmInfo.name);
+      const rBadge = document.getElementById('pf-realm-badge');
+      if (rBadge) {
+        rBadge.style.color = (user.custom_realm === true || realmInfo.level >= 12) ? 'var(--primary)' : realmInfo.color;
+        rBadge.innerHTML = `<i class="fa-solid ${realmInfo.icon || 'fa-spa'}"></i><span>${escapeHtml(dispRealm)}</span>`;
+      }
+
+      if (u.active_frame) {
+        document.getElementById('pf-avatar-holder')?.classList.add(`frame-${u.active_frame}`);
+      }
+
+      // Đồng bộ mở khóa Thành Tựu từ máy chủ (cộng bù EXP nếu vừa đủ điều kiện mới)
+      try {
+        const syncRes = await api('/api/exams', { action: 'sync_achievements' });
+        if (syncRes?.ok) {
+          user.unlocked_achievements = syncRes.unlocked_achievements || user.unlocked_achievements || {};
+          if (syncRes.bonus_exp > 0) {
+            user.qi_exp = syncRes.qi_exp;
+            user.exp = syncRes.qi_exp;
+            user.realm_name = syncRes.realm_name || user.realm_name;
+            document.getElementById('pf-exp-total').textContent = Number(syncRes.qi_exp).toLocaleString('vi-VN');
+            const syncedRealmInfo = getRealmInfo(user.qi_exp);
+            const syncedDispRealm = typeof getUserDisplayRealm === 'function' ? getUserDisplayRealm(user) : (user.realm_name || syncedRealmInfo.name);
+            if (rBadge) {
+              rBadge.style.color = (user.custom_realm === true || syncedRealmInfo.level >= 12) ? 'var(--primary)' : syncedRealmInfo.color;
+              rBadge.innerHTML = `<i class="fa-solid ${syncedRealmInfo.icon || 'fa-spa'}"></i><span>${escapeHtml(syncedDispRealm)}</span>`;
+            }
+            renderAppShell('ho-so', 'Hồ Sơ Bản Mệnh', 'Quản lý tu vi và lịch sử');
+            (syncRes.newly_unlocked || []).slice(0, 3).forEach(a => {
+              toast(`Mở khóa "${a.name}" (+${a.exp} EXP)!`, 'success', 'Thành Tựu Đạo Lộ');
+            });
+            if (syncRes.realm_up && typeof window.triggerTribulationBreakthrough === 'function') {
+              window.triggerTribulationBreakthrough(syncedDispRealm, syncRes.old_realm);
+            }
+          }
+        }
+      } catch (_) {}
+
+      renderOverviewStats(user);
+      renderStudyHeatmap(user);
+      renderAchievementsSection(user);
+      renderHistory(user.exam_history || []);
+
+      if (window.location.hash === '#lich-su') {
+        switchProfileMainTab('history');
+      }
+    }
+
+    function switchProfileMainTab(tab) {
+      const isStats = tab !== 'history';
+      document.getElementById('pf-panel-stats')?.classList.toggle('hidden', !isStats);
+      document.getElementById('pf-panel-history')?.classList.toggle('hidden', isStats);
+      const bStats = document.getElementById('pf-tab-btn-stats');
+      const bHist = document.getElementById('pf-tab-btn-history');
+      if (bStats) bStats.className = isStats ? 'btn-dao btn-gold !py-2.5 !px-3 sm:!px-5 text-xs sm:text-sm' : 'btn-dao btn-ghost !py-2.5 !px-3 sm:!px-5 text-xs sm:text-sm';
+      if (bHist) bHist.className = !isStats ? 'btn-dao btn-gold !py-2.5 !px-3 sm:!px-5 text-xs sm:text-sm' : 'btn-dao btn-ghost !py-2.5 !px-3 sm:!px-5 text-xs sm:text-sm';
+    }
+
+    function renderOverviewStats(user) {
+      const hist = Array.isArray(user.exam_history) ? user.exam_history : [];
+      const realmInfo = getRealmInfo(user.qi_exp || user.exp || 0);
+      const dispRealm = typeof getUserDisplayRealm === 'function' ? getUserDisplayRealm(user) : (user.realm_name || realmInfo.name);
+      const avgAcc = hist.length
+        ? Math.round(hist.reduce((s, h) => s + ((Number(h.correct_count) || 0) / Math.max(1, Number(h.total_count) || 1)) * 100, 0) / hist.length)
+        : 0;
+      const bestStreak = Math.max(Number(user.best_streak) || 0, Number(user.streak) || 0);
+
+      const elRealm = document.getElementById('pf-ov-realm');
+      const elExams = document.getElementById('pf-ov-exams');
+      const elAcc = document.getElementById('pf-ov-acc');
+      const elStreak = document.getElementById('pf-ov-streak');
+      const elHistBadge = document.getElementById('pf-history-count-badge');
+
+      const totalConquered = Math.max(hist.length, Array.isArray(user.completed_exam_ids) ? user.completed_exam_ids.length : 0);
+      if (elRealm) elRealm.textContent = dispRealm;
+      if (elExams) elExams.textContent = String(totalConquered);
+      if (elAcc) elAcc.textContent = `${avgAcc}%`;
+      if (elStreak) elStreak.textContent = `${bestStreak} ngày`;
+      if (elHistBadge) elHistBadge.textContent = String(hist.length);
+    }
+
+    /* ==================== NHẬT KÝ TU LUYỆN GITHUB HEATMAP 365 NGÀY ==================== */
+    function buildMergedHeatmap(user) {
+      const map = { ...(user.study_heatmap || {}) };
+      const hist = Array.isArray(user.exam_history) ? user.exam_history : [];
+      const perDayHist = {};
+      hist.forEach(h => {
+        if (!h.submitted_at) return;
+        const dStr = new Date(Number(h.submitted_at) + 7 * 3600 * 1000).toISOString().split('T')[0];
+        perDayHist[dStr] = (perDayHist[dStr] || 0) + 1;
+      });
+      Object.entries(perDayHist).forEach(([k, cnt]) => {
+        if (!map[k] || map[k] < cnt) map[k] = cnt;
+      });
+      return map;
+    }
+
+    function renderStudyHeatmap(user) {
+      const gridEl = document.getElementById('hm-grid');
+      const monthsEl = document.getElementById('hm-months');
+      const statsEl = document.getElementById('hm-stats-row');
+      const hoverEl = document.getElementById('hm-hover-label');
+      if (!gridEl || !monthsEl) return;
+
+      const map = buildMergedHeatmap(user);
+      const totalSubs = Math.max(
+        Number(user.total_submissions) || 0,
+        Object.values(map).reduce((s, v) => s + (Number(v) || 0), 0),
+        (user.exam_history || []).length
+      );
+      const activeDays = Object.values(map).filter(v => Number(v) > 0).length;
+      const bestStreak = Math.max(Number(user.best_streak) || 0, Number(user.streak) || 0);
+
+      if (statsEl) {
+        statsEl.innerHTML = `
+          <span class="px-2.5 py-1 rounded-lg bg-[var(--primary-light)] text-[var(--primary)] border border-[var(--border)]">Tổng lượt thi: ${totalSubs}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/12 text-emerald-700 border border-emerald-500/30">Ngày tu luyện: ${activeDays}</span>
+          <span class="px-2.5 py-1 rounded-lg bg-amber-500/12 text-amber-700 border border-amber-500/30">Kỷ lục chuỗi: ${bestStreak} ngày</span>
+        `;
+      }
+
+      const nowVN = new Date(Date.now() + 7 * 3600 * 1000);
+      const todayDow = (nowVN.getUTCDay() + 6) % 7; // T2=0 .. CN=6
+      const totalCells = 52 * 7 + (todayDow + 1);
+      const startMs = nowVN.getTime() - (totalCells - 1) * 86400000;
+
+      const cellsHtml = [];
+      const monthLabels = [];
+      let lastMonth = -1;
+      const totalCols = Math.ceil(totalCells / 7);
+
+      for (let i = 0; i < totalCells; i++) {
+        const d = new Date(startMs + i * 86400000);
+        const dStr = d.toISOString().split('T')[0];
+        const cnt = Number(map[dStr]) || 0;
+        const colIdx = Math.floor(i / 7);
+        if (i % 7 === 0) {
+          const m = d.getUTCMonth() + 1;
+          if (m !== lastMonth) {
+            monthLabels.push({ col: colIdx, text: 'Th' + m });
+            lastMonth = m;
+          }
+        }
+        let bgStyle = 'rgba(148,163,184,0.16)';
+        if (cnt === 1) bgStyle = 'rgba(var(--primary-rgb),0.30)';
+        else if (cnt === 2) bgStyle = 'rgba(var(--primary-rgb),0.52)';
+        else if (cnt === 3) bgStyle = 'rgba(var(--primary-rgb),0.75)';
+        else if (cnt >= 4) bgStyle = 'rgb(var(--primary-rgb))';
+
+        const niceDate = `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;
+        const tip = cnt > 0 ? `${niceDate}: Đã phá ${cnt} trận pháp` : `${niceDate}: Chưa luyện đề`;
+        cellsHtml.push(`<div class="w-3 h-3 rounded-[3px] transition-transform hover:scale-125 cursor-pointer" style="background:${bgStyle}" data-tip="${escapeHtml(tip)}" title="${escapeHtml(tip)}"></div>`);
+      }
+
+      gridEl.innerHTML = cellsHtml.join('');
+      let curCol = 0;
+      monthsEl.innerHTML = monthLabels.map((m, idx) => {
+        const nextCol = idx + 1 < monthLabels.length ? monthLabels[idx + 1].col : totalCols;
+        const spanCols = Math.max(1, nextCol - m.col);
+        curCol = nextCol;
+        return `<span style="width:${spanCols * 15}px;display:inline-block">${m.text}</span>`;
+      }).join('');
+
+      const showHmTip = (e) => {
+        const t = e.target?.dataset?.tip;
+        if (t && hoverEl) hoverEl.textContent = t;
+      };
+      gridEl.onmouseover = showHmTip;
+      gridEl.onclick = showHmTip;
+    }
+
+    /* ==================== HỆ THỐNG 36 THÀNH TỰU TU TIÊN ==================== */
+    let _currentAchTab = 'all';
+
+    const ACHIEVEMENTS_CATALOG = [
+      // TU LUYỆN (7)
+      { id: 'tl_streak_1',  cat: 'tuluyen',  tier: 'common',    exp: 30,   icon: 'fa-fire-flame-simple', name: 'Sơ Nhập Đạo Đồ',       desc: 'Đạt chuỗi tu luyện 1 ngày đầu tiên (bài thi ≥ 50%).', prog: s => [s.bestStreak, 1] },
+      { id: 'tl_streak_3',  cat: 'tuluyen',  tier: 'common',    exp: 60,   icon: 'fa-fire',              name: 'Tam Nhật Liên Tu',      desc: 'Duy trì chuỗi tu luyện 3 ngày liên tiếp.',           prog: s => [s.bestStreak, 3] },
+      { id: 'tl_streak_7',  cat: 'tuluyen',  tier: 'rare',      exp: 120,  icon: 'fa-bolt',              name: 'Thất Nhật Bất Đoạn',    desc: 'Giữ lửa đạo tâm suốt 7 ngày không đứt quãng.',       prog: s => [s.bestStreak, 7] },
+      { id: 'tl_streak_14', cat: 'tuluyen',  tier: 'epic',      exp: 220,  icon: 'fa-sun',               name: 'Nhị Tuần Tinh Tấn',     desc: 'Đạt mốc kỷ lục chuỗi 14 ngày liên tục.',             prog: s => [s.bestStreak, 14] },
+      { id: 'tl_streak_30', cat: 'tuluyen',  tier: 'legendary', exp: 450,  icon: 'fa-dragon',            name: 'Nguyệt Mãn Đạo Tâm',    desc: 'Tròn 30 ngày kiên định rèn luyện không nghỉ.',       prog: s => [s.bestStreak, 30] },
+      { id: 'tl_streak_60', cat: 'tuluyen',  tier: 'mythic',    exp: 900,  icon: 'fa-crown',             name: 'Lục Thập Kim Thân',     desc: 'Đại nghị lực 60 ngày liên tiếp bất bại.',            prog: s => [s.bestStreak, 60] },
+      { id: 'tl_days_15',   cat: 'tuluyen',  tier: 'rare',      exp: 200,  icon: 'fa-calendar-check',    name: 'Thường Trú Đạo Trường', desc: 'Tích lũy tổng cộng 15 ngày có làm đề trên lịch.',    prog: s => [s.activeDays, 15] },
+
+      // CHIẾN ĐẤU (7)
+      { id: 'cd_sub_1',     cat: 'chiendau', tier: 'common',    exp: 40,   icon: 'fa-khanda',            name: 'Khai Chiến Phá Trận',   desc: 'Hoàn thành bài khảo thí đầu tiên tại Tàng Kinh Các.', prog: s => [s.totalSubs, 1] },
+      { id: 'cd_sub_5',     cat: 'chiendau', tier: 'common',    exp: 80,   icon: 'fa-shield-halved',     name: 'Ngũ Trận Liên Kích',    desc: 'Hoàn thành tổng cộng 5 lượt phá trận.',              prog: s => [s.totalSubs, 5] },
+      { id: 'cd_sub_15',    cat: 'chiendau', tier: 'rare',      exp: 160,  icon: 'fa-gavel',             name: 'Thập Ngũ Trảm Tướng',   desc: 'Chinh phục 15 lượt làm đề khảo thí.',                prog: s => [s.totalSubs, 15] },
+      { id: 'cd_sub_30',    cat: 'chiendau', tier: 'epic',      exp: 320,  icon: 'fa-chess-knight',      name: 'Tam Thập Bách Chiến',   desc: 'Cán mốc 30 lượt thực chiến luyện đề.',               prog: s => [s.totalSubs, 30] },
+      { id: 'cd_sub_60',    cat: 'chiendau', tier: 'legendary', exp: 600,  icon: 'fa-chess-king',        name: 'Chiến Thần Khảo Thí',   desc: 'Hoàn thành 60 lượt phá giải đại trận TSA.',          prog: s => [s.totalSubs, 60] },
+      { id: 'cd_comeback',  cat: 'chiendau', tier: 'epic',      exp: 250,  icon: 'fa-phoenix-framework', name: 'Tuyệt Địa Phùng Sinh',  desc: 'Đạt ≥ 80% ngay sau một bài thi bị vấp ngã ≤ 30%.',   prog: s => [s.comeback ? 1 : 0, 1] },
+      { id: 'cd_zero',      cat: 'chiendau', tier: 'common',    exp: 50,   icon: 'fa-skull',             name: 'Tẩu Hỏa Nhập Ma',       desc: 'Trải nghiệm nộp một bài thi 0 câu đúng.',            prog: s => [s.zeroScore ? 1 : 0, 1] },
+
+      // KIẾN THỨC (7)
+      { id: 'kt_acc_80',    cat: 'kienthuc', tier: 'rare',      exp: 100,  icon: 'fa-bullseye',          name: 'Đạo Cơ Vững Chắc',      desc: 'Đạt độ chính xác từ 80% trở lên trong một đề thi.',  prog: s => [s.maxPct, 80] },
+      { id: 'kt_acc_90',    cat: 'kienthuc', tier: 'epic',      exp: 200,  icon: 'fa-star',              name: 'Thông Thiên Triệt Địa', desc: 'Đạt độ chính xác xuất sắc ≥ 90% trong một đề thi.',  prog: s => [s.maxPct, 90] },
+      { id: 'kt_acc_100',   cat: 'kienthuc', tier: 'legendary', exp: 400,  icon: 'fa-gem',               name: 'Toàn Bích Vô Khuyết',   desc: 'Đạt điểm tuyệt đối 100% không sai một câu nào.',     prog: s => [s.maxPct, 100] },
+      { id: 'kt_math_3',    cat: 'kienthuc', tier: 'rare',      exp: 150,  icon: 'fa-square-root-variable', name: 'Toán Đạo Tinh Thông', desc: 'Hoàn thành ít nhất 3 đề Tư duy Toán học khác nhau.', prog: s => [s.mathDone, 3] },
+      { id: 'kt_read_3',    cat: 'kienthuc', tier: 'rare',      exp: 150,  icon: 'fa-feather-pointed',   name: 'Văn Tâm Điêu Long',     desc: 'Hoàn thành ít nhất 3 đề Tư duy Đọc hiểu khác nhau.', prog: s => [s.readDone, 3] },
+      { id: 'kt_sci_3',     cat: 'kienthuc', tier: 'rare',      exp: 150,  icon: 'fa-atom',              name: 'Vạn Vật Minh Lý',       desc: 'Hoàn thành ít nhất 3 đề Khoa học / GQVĐ khác nhau.', prog: s => [s.sciDone, 3] },
+      { id: 'kt_combo_1',   cat: 'kienthuc', tier: 'epic',      exp: 350,  icon: 'fa-layer-group',       name: 'Tam Tài Hợp Nhất',      desc: 'Phá giải trọn vẹn 1 Đề Hoàn Chỉnh đa phần thi.',     prog: s => [s.comboDone, 1] },
+
+      // DANH VỌNG (8)
+      { id: 'dv_realm_2',   cat: 'danhvong', tier: 'common',    exp: 80,   icon: 'fa-spa',               name: 'Ngưng Tụ Linh Thai',    desc: 'Đột phá lên cảnh giới thứ 2: Linh Thai Cảnh.',       prog: s => [s.realmLevel, 2] },
+      { id: 'dv_realm_5',   cat: 'danhvong', tier: 'rare',      exp: 180,  icon: 'fa-moon',              name: 'Thất Tinh Chiếu Mệnh',  desc: 'Đột phá lên cảnh giới thứ 5: Thất Tinh Cảnh.',       prog: s => [s.realmLevel, 5] },
+      { id: 'dv_realm_8',   cat: 'danhvong', tier: 'epic',      exp: 320,  icon: 'fa-archway',           name: 'Bước Lên Thần Kiều',    desc: 'Đột phá lên cảnh giới thứ 8: Thần Kiều Cảnh.',       prog: s => [s.realmLevel, 8] },
+      { id: 'dv_realm_12',  cat: 'danhvong', tier: 'legendary', exp: 600,  icon: 'fa-gopuram',           name: 'Ngọc Kinh Chí Tôn',     desc: 'Bước chân vào tầng thứ 12: Ngọc Kinh Cảnh.',         prog: s => [s.realmLevel, 12] },
+      { id: 'dv_realm_15',  cat: 'danhvong', tier: 'mythic',    exp: 1200, icon: 'fa-sun',               name: 'Vô Thượng Đại Đạo',     desc: 'Đứng trên đỉnh cao tối thượng: Đại Đạo Chi Thượng.', prog: s => [s.realmLevel, 15] },
+      { id: 'dv_stones_1k', cat: 'danhvong', tier: 'common',    exp: 100,  icon: 'fa-coins',             name: 'Tiểu Phú Linh Thạch',   desc: 'Tích lũy số dư đạt mốc 1.000 Linh Thạch.',           prog: s => [s.maxStones, 1000] },
+      { id: 'dv_stones_10k',cat: 'danhvong', tier: 'epic',      exp: 300,  icon: 'fa-sack-dollar',       name: 'Phú Khả Địch Quốc',     desc: 'Sở hữu kho báu 10.000 Linh Thạch.',                  prog: s => [s.maxStones, 10000] },
+      { id: 'dv_cosmetic_1',cat: 'danhvong', tier: 'rare',      exp: 150,  icon: 'fa-wand-magic-sparkles', name: 'Cẩm Y Tiên Phục',     desc: 'Sở hữu Linh Khung Avatar hoặc Đạo Hiệu Động đầu tiên.', prog: s => [s.cosmeticsOwned, 1] },
+
+      // BÍ CẢNH (7)
+      { id: 'bc_early_bird',cat: 'bicanh',   tier: 'rare',      exp: 120,  icon: 'fa-mug-hot',           name: 'Mão Thời Khai Tâm',     desc: 'Hoàn thành một bài khảo thí trước 07:00 sáng.',      prog: s => [s.earlyBird ? 1 : 0, 1] },
+      { id: 'bc_night_owl', cat: 'bicanh',   tier: 'rare',      exp: 120,  icon: 'fa-cloud-moon',        name: 'Tý Dạ Khổ Tu',          desc: 'Chong đèn phá trận lúc đêm khuya (23:00 – 04:00).',  prog: s => [s.nightOwl ? 1 : 0, 1] },
+      { id: 'bc_practice_1',cat: 'bicanh',   tier: 'common',    exp: 90,   icon: 'fa-seedling',          name: 'Tự Do Ngộ Đạo',         desc: 'Hoàn thành 1 phiên ở chế độ Luyện Tập Tự Do.',       prog: s => [s.practiceCount, 1] },
+      { id: 'bc_clean_3',   cat: 'bicanh',   tier: 'epic',      exp: 220,  icon: 'fa-yin-yang',          name: 'Băng Tâm Vô Trần',      desc: '3 bài thi đạt ≥ 50% mà không rời màn hình lần nào.', prog: s => [s.cleanFocusCount, 3] },
+      { id: 'bc_speed_run', cat: 'bicanh',   tier: 'legendary', exp: 200,  icon: 'fa-bolt-lightning',    name: 'Điện Quang Hỏa Thạch',  desc: 'Đạt ≥ 80% đề ≥ 10 câu trong thời gian dưới 10 phút.',prog: s => [s.speedRun ? 1 : 0, 1] },
+      { id: 'bc_weekend',   cat: 'bicanh',   tier: 'common',    exp: 110,  icon: 'fa-mountain-sun',      name: 'Bế Quan Cuối Tuần',     desc: 'Hoàn thành luyện đề vào ngày Thứ Bảy hoặc Chủ Nhật.',prog: s => [s.weekendStudy ? 1 : 0, 1] },
+      { id: 'bc_tamma_clear',cat:'bicanh',   tier: 'epic',      exp: 180,  icon: 'fa-fire-burner',       name: 'Trảm Diệt Tâm Ma',      desc: 'Tiêu trừ thành công 5 câu sai khỏi Sổ Tay Tâm Ma.',  prog: s => [s.resolvedMistakes, 5] }
+    ];
+
+    const TIER_STYLES = {
+      common:    { label: 'Phàm Phẩm', badge: 'bg-slate-500/15 text-slate-600 border-slate-400/30',   ring: 'border-slate-300/70' },
+      rare:      { label: 'Linh Phẩm', badge: 'bg-sky-500/15 text-sky-600 border-sky-500/35',         ring: 'border-sky-400/55' },
+      epic:      { label: 'Địa Phẩm',  badge: 'bg-purple-500/15 text-purple-600 border-purple-500/35',ring: 'border-purple-400/55' },
+      legendary: { label: 'Thiên Phẩm',badge: 'bg-amber-500/15 text-amber-600 border-amber-500/40',   ring: 'border-amber-400/65' },
+      mythic:    { label: 'Tiên Phẩm', badge: 'bg-red-500/15 text-red-600 border-red-500/45',         ring: 'border-red-500/65 shadow-md' }
+    };
+
+    function computeClientAchStats(user) {
+      const st = user.achievement_stats || {};
+      const hist = Array.isArray(user.exam_history) ? user.exam_history : [];
+      const map = buildMergedHeatmap(user);
+      let maxPct = Number(st.max_pct) || 0;
+      let mathDone = 0, readDone = 0, sciDone = 0, comboDone = 0;
+      let zeroScore = !!st.zero_score;
+
+      hist.forEach(h => {
+        const tot = Math.max(1, Number(h.total_count) || 1);
+        const cor = Number(h.correct_count) || 0;
+        const pct = Math.round((cor / tot) * 100);
+        if (pct > maxPct) maxPct = pct;
+        if (cor === 0 && tot >= 3) zeroScore = true;
+        const t = String(h.exam_type || '').toLowerCase();
+        const title = String(h.exam_title || '').toLowerCase();
+        if (h.is_combo || t === 'full' || title.includes('hoàn chỉnh') || title.includes('tổng hợp')) comboDone++;
+        else if (t === 'reading' || title.includes('đọc hiểu') || title.includes('ngữ văn')) readDone++;
+        else if (t === 'science' || title.includes('khoa học')) sciDone++;
+        else mathDone++;
+      });
+
+      const inv = Array.isArray(user.inventory) ? user.inventory : [];
+      const frameIds = { fire: 5, jade: 6, ice: 7, void: 8, thunder: 9, dragon: 10, sakura: 11, abyss: 12, bloodmoon: 13, celestial: 14 };
+      const nameFxIds = { neon: 21, jade: 22, frost: 23, fire: 24, void: 25, blood: 26, prism: 27, gold: 28 };
+      const cosmeticSet = new Set();
+      inv.forEach(x => {
+        const id = Number(x?.item_id);
+        if (id >= 5 && Number(x?.qty) > 0) cosmeticSet.add(id);
+      });
+      if (user.active_frame && frameIds[user.active_frame]) cosmeticSet.add(frameIds[user.active_frame]);
+      if (user.active_name_fx && nameFxIds[user.active_name_fx]) cosmeticSet.add(nameFxIds[user.active_name_fx]);
+      const cosmeticsOwned = cosmeticSet.size;
+      const realmLevel = getRealmInfo(user.qi_exp || user.exp || 0).level;
+
+      return {
+        bestStreak: Math.max(Number(user.best_streak) || 0, Number(user.streak) || 0),
+        activeDays: Object.values(map).filter(v => Number(v) > 0).length,
+        totalSubs: Math.max(Number(user.total_submissions) || 0, hist.length),
+        comeback: !!st.comeback,
+        zeroScore,
+        maxPct,
+        mathDone,
+        readDone,
+        sciDone,
+        comboDone,
+        realmLevel,
+        maxStones: Math.max(Number(st.max_stones) || 0, Number(user.spirit_stones) || 0),
+        cosmeticsOwned,
+        earlyBird: !!st.early_bird,
+        nightOwl: !!st.night_owl,
+        practiceCount: Number(st.practice_count) || 0,
+        cleanFocusCount: Number(st.clean_focus_count) || 0,
+        speedRun: !!st.speed_run,
+        weekendStudy: !!st.weekend_study,
+        resolvedMistakes: Number(st.resolved_mistakes) || 0
+      };
+    }
+
+    function setAchTab(tab) {
+      _currentAchTab = tab;
+      ['all', 'tuluyen', 'chiendau', 'kienthuc', 'danhvong', 'bicanh'].forEach(t => {
+        const b = document.getElementById('achtab-' + t);
+        if (b) b.className = t === tab ? 'btn-dao btn-gold !py-1.5 !px-3 text-xs shrink-0' : 'btn-dao btn-ghost !py-1.5 !px-3 text-xs shrink-0';
+      });
+      if (currentUserObj) renderAchievementsSection(currentUserObj);
+    }
+
+    function renderAchievementsSection(user) {
+      const grid = document.getElementById('ach-grid');
+      if (!grid) return;
+      const unlockedMap = user.unlocked_achievements || {};
+      const stats = computeClientAchStats(user);
+
+      let unlockedTotal = 0;
+      let totalBonusExp = 0;
+      ACHIEVEMENTS_CATALOG.forEach(a => {
+        const [cur, max] = a.prog(stats);
+        if (unlockedMap[a.id] || cur >= max) {
+          unlockedTotal++;
+          totalBonusExp += a.exp;
+        }
+      });
+
+      const badgeEl = document.getElementById('ach-count-badge');
+      if (badgeEl) badgeEl.textContent = `${unlockedTotal} / ${ACHIEVEMENTS_CATALOG.length}`;
+      const expEl = document.getElementById('ach-exp-earned');
+      if (expEl) expEl.textContent = `+${totalBonusExp.toLocaleString('vi-VN')} EXP Thành Tựu`;
+
+      const list = _currentAchTab === 'all'
+        ? ACHIEVEMENTS_CATALOG
+        : ACHIEVEMENTS_CATALOG.filter(a => a.cat === _currentAchTab);
+
+      grid.innerHTML = list.map(a => {
+        const [rawCur, max] = a.prog(stats);
+        const isUnlocked = !!(unlockedMap[a.id] || rawCur >= max);
+        const cur = isUnlocked ? max : Math.min(max, Math.max(0, rawCur));
+        const pct = Math.min(100, Math.round((cur / Math.max(1, max)) * 100));
+        const tier = TIER_STYLES[a.tier] || TIER_STYLES.common;
+
+        return `
+          <div class="p-3.5 rounded-2xl border ${isUnlocked ? tier.ring + ' bg-[var(--surface)]' : 'border-[var(--border)] bg-[var(--surface)] opacity-70'} flex flex-col justify-between gap-2.5 transition">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl ${isUnlocked ? 'bg-[var(--primary-light)] text-[var(--primary)]' : 'bg-slate-500/10 text-slate-400'} border border-[var(--border)] flex items-center justify-center text-base shrink-0">
+                <i class="fa-solid ${isUnlocked ? a.icon : 'fa-lock'}"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                  <span class="font-bold text-sm text-[var(--text-main)] truncate">${escapeHtml(a.name)}</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-extrabold border ${tier.badge}">${tier.label}</span>
+                </div>
+                <p class="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">${escapeHtml(a.desc)}</p>
+              </div>
+            </div>
+            <div class="space-y-1.5 pt-1">
+              <div class="flex items-center justify-between text-[11px] font-bold">
+                <span class="${isUnlocked ? 'text-emerald-600' : 'text-[var(--text-muted)]'} num-font">
+                  ${isUnlocked ? '<i class="fa-solid fa-circle-check mr-1"></i>Đã đạt' : `Tiến độ: ${cur.toLocaleString('vi-VN')} / ${max.toLocaleString('vi-VN')}`}
+                </span>
+                <span class="text-amber-600 num-font">+${a.exp} EXP</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-500/15 overflow-hidden">
+                <div class="h-full rounded-full ${isUnlocked ? 'bg-emerald-500' : 'bg-[var(--primary)]'}" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function submitChangePassword() {
+      const oldPass = document.getElementById('cp-old-pass').value;
+      const newPass = document.getElementById('cp-new-pass').value;
+      const confirmPass = document.getElementById('cp-confirm-pass').value;
+
+      if (!oldPass || !newPass || !confirmPass) return toast('Vui lòng nhập đầy đủ thông tin!', 'warning');
+      if (newPass.length < 6) return toast('Mật khẩu mới phải có ít nhất 6 ký tự!', 'warning');
+      if (newPass !== confirmPass) return toast('Mật khẩu xác nhận không khớp!', 'warning');
+
+      const btn = document.getElementById('btn-submit-password');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang xử lý...';
+
+      try {
+        const res = await api('/api/auth', { action: 'change_password', old_password: oldPass, new_password: newPass });
+        if (res.ok) {
+          toast('Đổi mật khẩu thành công! Vui lòng đăng nhập lại.', 'success');
+          document.getElementById('change-password-modal').classList.remove('active');
+          setTimeout(async () => {
+            await api('/api/auth', { action: 'logout' });
+            window.location.href = '/';
+          }, 1500);
+        }
+      } catch (e) {
+        if (e.message === 'wrong-old-password') toast('Mật khẩu hiện tại không đúng!', 'error');
+        else if (e.message === 'same-password') toast('Mật khẩu mới không được trùng mật khẩu cũ!', 'warning');
+        else toast('Lỗi: ' + e.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Xác Nhận';
+      }
+    }
+
+    function processImage(file, maxWidth, maxHeight, callback) {
+      const reader = new FileReader();
+      reader.onerror = () => toast('Không đọc được file ảnh!', 'error');
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onerror = () => toast('File ảnh bị hỏng hoặc không hợp lệ!', 'error');
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+
+          if (width > height) {
+            if (width > maxWidth) { height *= maxWidth / width; width = maxWidth; }
+          } else {
+            if (height > maxHeight) { width *= maxHeight / height; height = maxHeight; }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          let dataUrl = canvas.toDataURL('image/webp', 0.8);
+          if (!dataUrl.startsWith('data:image/webp') || dataUrl.length > 240000) {
+            dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+          }
+          if (dataUrl.length > 240000) {
+            dataUrl = canvas.toDataURL('image/jpeg', 0.55);
+          }
+          callback(dataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function uploadAvatar(input) {
+      if (!input.files || !input.files[0]) return;
+      const file = input.files[0];
+      if (file.size > 5 * 1024 * 1024) return toast('Ảnh quá lớn (tối đa 5MB)!', 'warning');
+
+      toast('Đang xử lý ảnh...', 'info');
+      processImage(file, 400, 400, async (base64) => {
+        try {
+          await api('/api/auth', { action: 'update_avatar', avatar: base64 });
+          document.getElementById('pf-avatar').src = base64;
+          toast('Đã cập nhật Ảnh Đại Diện!', 'success');
+          if (window.currentUser) window.currentUser.avatar = base64;
+          renderAppShell('ho-so', 'Hồ Sơ Bản Mệnh', 'Quản lý tu vi và lịch sử');
+        } catch (e) {
+          toast(e.message === 'image-too-large' ? 'Ảnh sau khi nén vẫn quá lớn!' : ('Lỗi lưu ảnh: ' + (e.message || '')), 'error');
+        }
+      });
+    }
+
+    async function uploadCover(input) {
+      if (!input.files || !input.files[0]) return;
+      const file = input.files[0];
+      if (file.size > 5 * 1024 * 1024) return toast('Ảnh quá lớn (tối đa 5MB)!', 'warning');
+
+      toast('Đang xử lý ảnh...', 'info');
+      processImage(file, 1200, 600, async (base64) => {
+        try {
+          await api('/api/auth', { action: 'update_cover', cover: base64 });
+          document.getElementById('pf-cover').src = base64;
+          toast('Đã cập nhật Ảnh Bìa!', 'success');
+          if (window.currentUser) window.currentUser.cover = base64;
+        } catch (e) {
+          toast(e.message === 'image-too-large' ? 'Ảnh sau khi nén vẫn quá lớn!' : ('Lỗi lưu ảnh: ' + (e.message || '')), 'error');
+        }
+      });
+    }
+
+    function filterProfileHistory() {
+      const kw = (document.getElementById('pf-history-search')?.value || '').trim().toLowerCase();
+      const allHist = currentUserObj?.exam_history || [];
+      if (!kw) return renderHistory(allHist);
+      const filtered = allHist
+        .map((h, origIdx) => ({ ...h, _origIdx: origIdx }))
+        .filter(h => String(h.exam_title || '').toLowerCase().includes(kw));
+      renderHistory(filtered);
+    }
+
+    function renderHistory(history) {
+      const tbody = document.getElementById('history-tbody');
+      const mob = document.getElementById('history-mobile');
+      if (!history.length) {
+        const emptyHtml = `
+          <div class="p-10 text-center text-[var(--text-muted)]">
+            <i class="fa-solid fa-scroll text-3xl mb-2 opacity-50"></i><br>
+            Chưa có bài khảo thí nào phù hợp. Hãy vào Tàng Kinh Các phá trận!
+          </div>
+        `;
+        tbody.innerHTML = `<tr><td colspan="5">${emptyHtml}</td></tr>`;
+        if (mob) mob.innerHTML = emptyHtml;
+        return;
+      }
+
+      tbody.innerHTML = history.map((h, idx) => {
+        const realIdx = h._origIdx !== undefined ? h._origIdx : idx;
+        const dateStr = new Date(h.submitted_at).toLocaleString('vi-VN');
+        const expGain = h.gained_exp !== undefined ? h.gained_exp : (h.correct_count * 10);
+        const stonesGain = h.gained_stones !== undefined ? h.gained_stones : (h.correct_count * 2);
+        const pct = Math.round(((Number(h.correct_count) || 0) / Math.max(1, Number(h.total_count) || 1)) * 100);
+        const scoreCls = pct >= 80 ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/35' : pct >= 50 ? 'bg-amber-500/15 text-amber-500 border-amber-500/35' : 'bg-red-500/15 text-red-500 border-red-500/35';
+        return `
+          <tr class="pf-history-row">
+            <td class="p-4">
+              <div class="font-bold text-[var(--text-main)]">${escapeHtml(h.exam_title)}</div>
+              ${h.mode === 'practice' ? '<span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/12 text-emerald-500 border border-emerald-500/25">Luyện tập tự do</span>' : ''}
+            </td>
+            <td class="p-4 text-center">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold border num-font ${scoreCls}">
+                ${h.correct_count} / ${h.total_count} (${pct}%)
+              </span>
+            </td>
+            <td class="p-4 text-center num-font">
+              <div class="pf-exp-val text-xs">+${expGain} EXP</div>
+              <div class="pf-stones-val text-xs">+${stonesGain} Linh Thạch</div>
+            </td>
+            <td class="p-4 text-right text-xs text-[var(--text-muted)] num-font">${dateStr}</td>
+            <td class="p-4 text-center">
+              <button type="button" onclick="viewHistoryDetail(${realIdx})" class="btn-dao btn-gold !py-1.5 !px-3.5 text-xs">
+                <i class="fa-solid fa-eye"></i> Xem lại bài làm
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      if (mob) {
+        mob.innerHTML = history.map((h, idx) => {
+          const realIdx = h._origIdx !== undefined ? h._origIdx : idx;
+          const dateStr = new Date(h.submitted_at).toLocaleString('vi-VN');
+          const expGain = h.gained_exp !== undefined ? h.gained_exp : (h.correct_count * 10);
+          const stonesGain = h.gained_stones !== undefined ? h.gained_stones : (h.correct_count * 2);
+          const pct = Math.round(((Number(h.correct_count) || 0) / Math.max(1, Number(h.total_count) || 1)) * 100);
+          const mScoreCls = pct >= 80 ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/35' : pct >= 50 ? 'bg-amber-500/15 text-amber-500 border-amber-500/35' : 'bg-red-500/15 text-red-500 border-red-500/35';
+          return `
+            <div class="pf-history-row p-4 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="font-bold text-sm text-[var(--text-main)] leading-snug min-w-0 flex-1 break-words">${escapeHtml(h.exam_title)}</div>
+                <span class="shrink-0 px-2.5 py-0.5 rounded-full border font-bold text-xs num-font ${mScoreCls}">${h.correct_count}/${h.total_count} (${pct}%)</span>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-3 num-font">
+                  <span class="pf-exp-val"><i class="fa-solid fa-bolt mr-1"></i>+${expGain} EXP</span>
+                  <span class="pf-stones-val"><i class="fa-solid fa-gem mr-1"></i>+${stonesGain}</span>
+                </div>
+                <span class="text-[var(--text-muted)]">${dateStr}</span>
+              </div>
+              <div class="pt-1">
+                <button type="button" onclick="viewHistoryDetail(${realIdx})" class="btn-dao btn-gold !py-2 !px-3 text-xs w-full">
+                  <i class="fa-solid fa-eye"></i> Xem lại bài làm
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    async function viewHistoryDetail(idx) {
+      const history = currentUserObj?.exam_history || [];
+      const entry = history[idx];
+      if (!entry) return;
+      if (typeof window.openExamReviewRoom === 'function') {
+        await window.openExamReviewRoom({
+          examId: entry.exam_id,
+          examTitle: entry.exam_title,
+          userAnswers: entry.answers || {}
+        });
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initProfile);
+  </script>
+</body>
+</html>

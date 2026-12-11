@@ -1,0 +1,367 @@
+<!-- file: so-tay-tam-ma.html -->
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sổ Tay Tâm Ma • Đại Đạo Chi Thượng</title>
+  <link rel="icon" type="image/png" href="https://i.ibb.co/qLFHMS5Y/H-c-gi-m-t-gi-a-m-y-n-i-Photoroom.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="/_app.css" />
+  <link rel="stylesheet" href="/print.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <div id="app-sidebar-backdrop" class="dao-sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
+    <aside id="app-sidebar" class="dao-sidebar"></aside>
+
+    <div class="dao-main">
+      <header id="app-topbar" class="dao-topbar"></header>
+
+      <main class="dao-content space-y-6">
+        <section class="dao-card p-4 sm:p-6 border-l-4 border-l-[var(--primary)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <h2 class="font-serif-dao text-xl sm:text-2xl font-bold text-[var(--primary)] flex flex-wrap items-center gap-2">
+              <i class="fa-solid fa-fire-burner"></i>
+              <span>Lò Luyện Hóa Tâm Ma</span>
+              <span id="tam-ma-count" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-500 border border-red-500/30">0 câu</span>
+            </h2>
+            <p class="text-xs text-[var(--text-muted)]">
+              Mỗi câu làm sai là một Tâm Ma cản trở đạo lộ. Hãy nghiền ngẫm Chân Giải (KaTeX) bên dưới để ngộ đạo và tiêu trừ chúng!
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+            <input id="tam-ma-search" type="text" oninput="onSearchTamMa()" placeholder="Tìm theo tên đề hoặc nội dung..." class="dao-input w-full sm:!w-60 !py-1.5 !text-xs" />
+            <button type="button" onclick="openTamMaPrint()" class="btn-dao btn-gold text-xs w-full sm:w-auto">
+              <i class="fa-solid fa-file-pdf"></i> In Phiếu Luyện Tâm Ma
+            </button>
+            <button onclick="clearAllTamMa()" class="btn-dao btn-ghost text-xs text-emerald-600 border-emerald-500/30 w-full sm:w-auto">
+              <i class="fa-solid fa-wand-sparkles"></i> Tịnh Hóa Toàn Bộ
+            </button>
+          </div>
+        </section>
+
+        <section id="tam-ma-list" class="space-y-4"></section>
+        <div id="tam-ma-more-wrap" class="hidden text-center pt-2">
+          <button id="tam-ma-load-more" onclick="loadMoreTamMa()" class="btn-dao btn-gold text-xs">
+            <i class="fa-solid fa-angles-down"></i> Xem thêm
+          </button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/_app.js"></script>
+  <script>
+    const PAGE_SIZE = 15;
+    let mistakes = [];
+    let filteredMistakes = [];
+    let renderedCount = 0;
+    let _mathObserver = null;
+    let _searchDebounce = null;
+    const _examCache = new Map();
+
+    async function initTamMaPage() {
+      const user = await checkAuth(false);
+      if (!user) return;
+
+      if (user.daily_quests && !user.daily_quests.view_mistakes) {
+        api('/api/auth', { action: 'mark_quest', quest_id: 'view_mistakes' })
+           .then(res => { if(res.ok) window.currentUser.daily_quests = res.daily_quests; })
+           .catch(()=>{});
+      }
+
+      renderAppShell('so-tay-tam-ma', 'Sổ Tay Tâm Ma', 'Tổng hợp các câu hỏi đã làm sai kèm Chân Giải chi tiết');
+      await loadMistakes();
+    }
+
+    async function loadMistakes() {
+      try {
+        const res = await api('/api/exams', { action: 'mistakes' }, { method: 'GET' });
+        mistakes = res?.mistakes || [];
+      } catch (e) {
+        console.error('Lỗi tải Tâm Ma', e);
+        mistakes = [];
+      }
+      applyFilterAndRender();
+    }
+
+    function onSearchTamMa() {
+      clearTimeout(_searchDebounce);
+      _searchDebounce = setTimeout(applyFilterAndRender, 200);
+    }
+
+    function applyFilterAndRender() {
+      const kw = (document.getElementById('tam-ma-search')?.value || '').trim().toLowerCase();
+      filteredMistakes = kw
+        ? mistakes.filter(m => {
+            const hay = `${m.exam_title || m.examTitle || ''} ${m.stem_latex || m.content || ''} ${m.question_number || m.questionNumber || ''}`.toLowerCase();
+            return hay.includes(kw);
+          })
+        : mistakes;
+
+      const countEl = document.getElementById('tam-ma-count');
+      if (countEl) countEl.textContent = `${filteredMistakes.length} câu`;
+      renderMistakesList();
+    }
+
+    function fmtAnswer(ans) {
+      if (ans === null || ans === undefined || ans === '') return 'Chưa trả lời';
+      if (Array.isArray(ans)) return ans.map(v => String(v ?? '')).join('; ');
+      if (typeof ans === 'object') {
+        const keys = Object.keys(ans).sort((a, b) => (parseInt(a.replace(/\D/g, '')) || 0) - (parseInt(b.replace(/\D/g, '')) || 0));
+        return keys.map(k => `${k.replace('BLANK_', 'Ô ')}: ${ans[k]}`).join(' • ');
+      }
+      return String(ans);
+    }
+    function fmtTF(val) {
+      if (typeof val === 'boolean') return val ? 'Đúng' : 'Sai';
+      return ['Đ', 'ĐÚNG', 'TRUE', 'T', '1'].includes(String(val).trim().toUpperCase()) ? 'Đúng' : 'Sai';
+    }
+
+    function ensureMathObserver() {
+      if (_mathObserver) return _mathObserver;
+      if ('IntersectionObserver' in window && typeof window.renderMathInElement === 'function') {
+        _mathObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            if (el.dataset.mathRendered) return;
+            try {
+              renderMath(el);
+              el.dataset.mathRendered = 'true';
+            } catch (e) {}
+            _mathObserver.unobserve(el);
+          });
+        }, { rootMargin: '200px' });
+      }
+      return _mathObserver;
+    }
+
+    function buildMistakeCardHtml(item, idx) {
+      const qNum = item.questionNumber || item.question_number || (idx + 1);
+      const exTitle = item.examTitle || item.exam_title || 'Trận Pháp TSA';
+      const qType = String(item.question_type || item.type || 'mcq').toLowerCase();
+      const passageId = item.passage_id ?? item.passageId;
+      const examId = item.exam_id ?? item.examId;
+
+      const userAnsRaw = item.user_answer;
+      let correctAnsRaw = item.correct_answer_json ?? item.correct_answer ?? '';
+      if ((qType === 'true_false' || qType === 'tf') && typeof correctAnsRaw === 'string' && correctAnsRaw.trim().startsWith('[')) {
+        try { correctAnsRaw = JSON.parse(correctAnsRaw); } catch {}
+      }
+
+      let userAns, correctAns;
+      if ((qType === 'true_false' || qType === 'tf') && Array.isArray(userAnsRaw) && Array.isArray(correctAnsRaw)) {
+        userAns = userAnsRaw.map((v, i) => `${String.fromCharCode(97+i)}) ${fmtTF(v)}`).join(', ');
+        correctAns = correctAnsRaw.map((v, i) => `${String.fromCharCode(97+i)}) ${fmtTF(v)}`).join(', ');
+      } else if ((qType === 'true_false' || qType === 'tf') && Array.isArray(correctAnsRaw)) {
+        userAns = fmtAnswer(userAnsRaw);
+        correctAns = correctAnsRaw.map((v, i) => `${String.fromCharCode(97+i)}) ${fmtTF(v)}`).join(', ');
+      } else {
+        userAns = fmtAnswer(userAnsRaw);
+        correctAns = fmtAnswer(correctAnsRaw);
+      }
+
+      const fullQuestionHtml = renderFullQuestionReviewHtml(item, { userAns: userAnsRaw, correctAns: correctAnsRaw });
+      const explain = normalizeMathAndRichText(item.explanation || item.solution_latex || 'Đang cập nhật...');
+      const hasPassageBtn = examId && passageId !== null && passageId !== undefined && passageId !== '';
+
+      return `
+        <article class="dao-card p-4 sm:p-6 space-y-4 border-l-4 border-l-red-500" data-mistake-id="${escapeHtml(item.id || '')}" style="content-visibility: auto; contain-intrinsic-size: 320px;">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+            <div class="flex items-center gap-2 flex-wrap min-w-0">
+              <span class="px-2.5 sm:px-3 py-1 rounded-lg bg-red-500/15 border border-red-500/35 text-red-500 font-bold text-xs shrink-0">
+                Câu số ${escapeHtml(qNum)}
+              </span>
+              <span class="font-serif-dao font-bold text-base sm:text-lg text-[var(--primary)] break-words">
+                ${escapeHtml(exTitle)}
+              </span>
+              ${hasPassageBtn ? `<button type="button" data-exam-id="${escapeHtml(examId)}" data-passage-id="${escapeHtml(passageId)}" onclick="toggleTamMaPassage(this)" class="btn-dao btn-ghost !py-1 !px-2.5 text-xs"><i class="fa-solid fa-book-open text-sky-500"></i> Xem Ngữ Liệu</button>` : ''}
+            </div>
+            <button type="button" data-id="${escapeHtml(item.id || '')}" onclick="removeTamMaById(this.dataset.id)" class="btn-dao btn-jade !py-1.5 !px-3 text-xs w-full sm:w-auto">
+              <i class="fa-solid fa-check-double"></i> Đã Ngộ Đạo (Tiêu Trừ)
+            </button>
+          </div>
+
+          <div class="tm-passage-box dao-passage-box hidden text-sm max-h-80 overflow-y-auto"></div>
+
+          ${fullQuestionHtml}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="dao-ans-wrong">
+              <span class="dao-ans-label"><i class="fa-solid fa-xmark mr-1"></i>Đáp án đã chọn (Tâm Ma):</span>
+              <span class="font-semibold">${escapeHtml(userAns)}</span>
+            </div>
+            <div class="dao-ans-right">
+              <span class="dao-ans-label"><i class="fa-solid fa-check mr-1"></i>Đáp án Chân Chính:</span>
+              <span class="font-semibold">${escapeHtml(correctAns)}</span>
+            </div>
+          </div>
+
+          <div class="dao-solution-box">
+            <div class="dao-solution-title">
+              <i class="fa-solid fa-scroll"></i><span>Chân Giải Chi Tiết:</span>
+            </div>
+            <div class="dao-solution-body">${explain}</div>
+          </div>
+        </article>
+      `;
+    }
+
+    function updateMoreButton() {
+      const moreWrap = document.getElementById('tam-ma-more-wrap');
+      const moreBtn = document.getElementById('tam-ma-load-more');
+      const remain = filteredMistakes.length - renderedCount;
+      if (remain > 0) {
+        moreWrap.classList.remove('hidden');
+        moreBtn.innerHTML = `<i class="fa-solid fa-angles-down"></i> Xem thêm (còn ${remain} câu)`;
+      } else {
+        moreWrap.classList.add('hidden');
+      }
+    }
+
+    function renderMistakesList() {
+      const wrap = document.getElementById('tam-ma-list');
+      if (_mathObserver) { _mathObserver.disconnect(); _mathObserver = null; }
+      renderedCount = 0;
+
+      if (!filteredMistakes.length) {
+        const isSearching = !!(document.getElementById('tam-ma-search')?.value || '').trim();
+        wrap.innerHTML = `
+          <div class="dao-card p-12 text-center space-y-3">
+            <i class="fa-solid ${isSearching ? 'fa-magnifying-glass' : 'fa-spa'} text-4xl text-emerald-600"></i>
+            <div class="font-serif-dao text-2xl font-bold text-slate-800">${isSearching ? 'Không tìm thấy câu hỏi phù hợp' : 'Đạo Tâm Thông Suốt • Không Còn Tâm Ma!'}</div>
+            <p class="text-xs text-slate-500">${isSearching ? 'Thử từ khóa khác để tìm kiếm.' : 'Đạo hữu đã hóa giải toàn bộ các câu hỏi sai.'}</p>
+          </div>
+        `;
+        updateMoreButton();
+        return;
+      }
+
+      const slice = filteredMistakes.slice(0, PAGE_SIZE);
+      renderedCount = slice.length;
+      wrap.innerHTML = slice.map((item, idx) => buildMistakeCardHtml(item, idx)).join('');
+
+      const obs = ensureMathObserver();
+      if (obs) wrap.querySelectorAll('article').forEach(card => obs.observe(card));
+      else renderMath(wrap);
+
+      updateMoreButton();
+    }
+
+    function loadMoreTamMa() {
+      const wrap = document.getElementById('tam-ma-list');
+      const nextSlice = filteredMistakes.slice(renderedCount, renderedCount + PAGE_SIZE);
+      if (!nextSlice.length) return;
+
+      const html = nextSlice.map((item, i) => buildMistakeCardHtml(item, renderedCount + i)).join('');
+      const temp = document.createElement('div');
+      temp.innerHTML = html;
+      const obs = ensureMathObserver();
+      const newCards = [...temp.children];
+      newCards.forEach(card => {
+        wrap.appendChild(card);
+        if (obs) obs.observe(card);
+        else renderMath(card);
+      });
+
+      renderedCount += nextSlice.length;
+      updateMoreButton();
+    }
+
+    async function toggleTamMaPassage(btn) {
+      const card = btn.closest('article');
+      const box = card?.querySelector('.tm-passage-box');
+      if (!box) return;
+      if (!box.classList.contains('hidden')) {
+        box.classList.add('hidden');
+        btn.innerHTML = '<i class="fa-solid fa-book-open"></i> Xem Ngữ Liệu';
+        return;
+      }
+
+      const examId = btn.dataset.examId;
+      const passageId = btn.dataset.passageId;
+      box.classList.remove('hidden');
+      btn.innerHTML = '<i class="fa-solid fa-book-open"></i> Ẩn Ngữ Liệu';
+
+      if (box.dataset.loaded === 'true') return;
+      box.innerHTML = '<div class="text-center py-3 text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-1"></i>Đang tải ngữ liệu...</div>';
+      try {
+        let exam = _examCache.get(examId);
+        if (!exam) {
+          const res = await api(`/api/exams?action=review&id=${encodeURIComponent(examId)}`, {}, { method: 'GET' });
+          if (!res || !res.ok || !res.exam) throw new Error('Không tải được ngữ liệu');
+          exam = res.exam;
+          _examCache.set(examId, exam);
+        }
+        const p = (exam.passages || []).find(x => String(x.id ?? x.passage_id) === String(passageId));
+        if (!p) {
+          box.innerHTML = '<p class="text-slate-500 italic">Không tìm thấy ngữ liệu cho câu hỏi này.</p>';
+        } else {
+          box.innerHTML = `<div class="dao-passage-title">${escapeHtml(p.title || 'Ngữ Liệu')}</div>` + renderPassageRichHtml(p);
+          renderMath(box);
+        }
+        box.dataset.loaded = 'true';
+      } catch (e) {
+        box.innerHTML = `<p class="text-red-600 text-xs">${escapeHtml(e.message || 'Lỗi tải ngữ liệu')}</p>`;
+      }
+    }
+
+    function applyTamMaAchievementSync(syncRes) {
+      if (!syncRes || !syncRes.ok) return;
+      if (Array.isArray(syncRes.newly_unlocked) && syncRes.newly_unlocked.length > 0) {
+        syncRes.newly_unlocked.slice(0, 3).forEach(a => {
+          toast(`Mở khóa "${a.name}" (+${a.exp} EXP)!`, 'success', 'Thành Tựu Đạo Lộ');
+        });
+      }
+      if (Number(syncRes.bonus_exp) > 0 && window.currentUser) {
+        window.currentUser.qi_exp = syncRes.qi_exp;
+        window.currentUser.exp = syncRes.qi_exp;
+        if (syncRes.realm_name) window.currentUser.realm_name = syncRes.realm_name;
+        renderAppShell('so-tay-tam-ma', 'Sổ Tay Tâm Ma', 'Ghi chép những lầm lỗi trên con đường cầu đạo để tịnh hóa đạo tâm');
+        if (syncRes.realm_up && typeof window.triggerTribulationBreakthrough === 'function') {
+          window.triggerTribulationBreakthrough(getUserDisplayRealm(window.currentUser), syncRes.old_realm);
+        }
+      }
+    }
+
+    async function removeTamMaById(mistakeId) {
+      if (!mistakeId) return;
+      try {
+        const res = await api('/api/exams', { action: 'delete_mistake', mistake_id: mistakeId });
+        mistakes = mistakes.filter(m => m.id !== mistakeId);
+        applyFilterAndRender();
+        toast('Đã tiêu trừ một Tâm Ma!', 'success');
+        applyTamMaAchievementSync(res);
+      } catch (e) {
+        toast('Lỗi khi tiêu trừ Tâm Ma: ' + e.message, 'error');
+      }
+    }
+
+    async function clearAllTamMa() {
+      if (!confirm('Xác nhận đã ngộ đạo toàn bộ câu sai trong sổ tay?')) return;
+      try {
+        const res = await api('/api/auth', { action: 'clear_mistakes' });
+        if (!res || res.ok === false) throw new Error(res?.reason || 'Lỗi không xác định');
+        mistakes = [];
+        applyFilterAndRender();
+        toast('Toàn bộ Tâm Ma đã được tịnh hóa!', 'success');
+        try {
+          const syncRes = await api('/api/exams', { action: 'sync_achievements' });
+          applyTamMaAchievementSync(syncRes);
+        } catch (_) {}
+      } catch(e) {
+        toast('Lỗi tịnh hóa: ' + (e.message || e), 'error');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initTamMaPage);
+  </script>
+  <script src="/print.js"></script>
+</body>
+</html>

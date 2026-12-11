@@ -1,0 +1,575 @@
+<!-- file: van-tinh-cac.html -->
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vạn Tinh Các • Đại Đạo Chi Thượng</title>
+  <link rel="icon" type="image/png" href="https://i.ibb.co/qLFHMS5Y/H-c-gi-m-t-gi-a-m-y-n-i-Photoroom.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="/_app.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <div id="app-sidebar-backdrop" class="dao-sidebar-backdrop" onclick="toggleMobileSidebar(false)"></div>
+    <aside id="app-sidebar" class="dao-sidebar"></aside>
+    <div class="dao-main">
+      <header id="app-topbar" class="dao-topbar"></header>
+
+      <main class="dao-content space-y-6">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h1 class="font-serif-dao text-2xl font-bold text-[var(--text-main)]"><i class="fa-solid fa-gem text-cyan-500 mr-2"></i>Vạn Tinh Các</h1>
+            <p class="text-sm text-[var(--text-muted)]">Chế tác Linh Khung Avatar đa lớp, Đạo Hiệu Động & đổi bảo vật hộ đạo bằng Linh Thạch.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="refreshShopState()" class="btn-dao btn-ghost !py-2 !px-3 text-xs" title="Làm mới dữ liệu từ server">
+              <i class="fa-solid fa-rotate"></i>
+            </button>
+            <div class="px-4 py-2 rounded-xl border border-cyan-500/35 bg-cyan-500/10 flex items-center gap-2 shadow-sm">
+              <i class="fa-solid fa-gem text-cyan-500"></i>
+              <span id="shop-stones" class="font-extrabold text-cyan-600 text-lg num-font">...</span>
+              <span class="text-xs font-bold text-[var(--text-muted)] hidden sm:inline">Linh Thạch</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHÒNG THỬ LINH KHUNG & ĐẠO HIỆU KIỂU DISCORD -->
+        <section id="frame-tryon-banner" class="dao-card dao-card-gold p-4 sm:p-6">
+          <div class="flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-5">
+            <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-5 text-center sm:text-left min-w-0 w-full md:w-auto">
+              <div class="discord-frame-stage w-32 !h-32 sm:w-36 sm:!h-36 rounded-2xl shrink-0" style="--stage-glow: rgba(250,204,21,0.22);">
+                <div id="tryon-frame-holder" class="w-[72px] h-[72px]">
+                  <div class="avatar-frame-wrap w-full h-full">
+                    <img id="tryon-avatar-img" src="" alt="Avatar" class="w-full h-full rounded-full object-cover shadow-lg" />
+                  </div>
+                </div>
+              </div>
+              <div class="space-y-1.5 min-w-0">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 border border-amber-500/30">
+                  <i class="fa-solid fa-wand-magic-sparkles"></i>
+                  <span id="tryon-status-label">Đang xem thử trên đạo thân của bạn</span>
+                </div>
+                <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+                  <span id="tryon-user-name" class="font-serif-dao text-xl font-bold text-[var(--text-main)]">Đạo Hữu</span>
+                  <span id="tryon-frame-title" class="text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-[var(--primary-light)] text-[var(--primary)] border border-[var(--border)]">Chưa đeo trang sức</span>
+                </div>
+                <p id="tryon-frame-desc" class="text-xs text-[var(--text-muted)] max-w-xl leading-relaxed">Bấm nút <strong>Thử</strong> ở bất kỳ Linh Khung hoặc Đạo Hiệu Động nào bên dưới để ướm thử trực tiếp trước khi đổi Linh Thạch!</p>
+              </div>
+            </div>
+            <div id="tryon-actions" class="flex flex-wrap items-center justify-center gap-2 shrink-0 w-full sm:w-auto"></div>
+          </div>
+        </section>
+
+        <div id="shop-warn" class="hidden text-xs text-amber-600 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
+          <div class="flex gap-2 overflow-x-auto pb-1 sm:pb-0 w-full sm:w-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <button id="tab-btn-shop" onclick="switchShopTab('shop')" class="btn-dao btn-gold !py-2 !px-4 text-xs flex-1 sm:flex-initial shrink-0">
+              <i class="fa-solid fa-store"></i> Cửa Hàng
+            </button>
+            <button id="tab-btn-inv" onclick="switchShopTab('inventory')" class="btn-dao btn-ghost !py-2 !px-4 text-xs flex-1 sm:flex-initial shrink-0">
+              <i class="fa-solid fa-bag-shopping"></i> Túi Trữ Vật <span id="inv-count" class="ml-1 px-1.5 py-0.5 rounded-full bg-[var(--primary-light)] text-[var(--primary)] text-[10px] font-extrabold">0</span>
+            </button>
+          </div>
+
+          <div id="shop-cat-filters" class="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0 w-full sm:w-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <button onclick="setShopFilter('all')" id="sflt-all" class="btn-dao btn-gold !py-1.5 !px-3 text-xs shrink-0">Tất cả (22)</button>
+            <button onclick="setShopFilter('cosmetic')" id="sflt-cosmetic" class="btn-dao btn-ghost !py-1.5 !px-3 text-xs shrink-0"><i class="fa-solid fa-crown text-amber-500"></i> Linh Khung Avatar (10)</button>
+            <button onclick="setShopFilter('name_fx')" id="sflt-name_fx" class="btn-dao btn-ghost !py-1.5 !px-3 text-xs shrink-0"><i class="fa-solid fa-signature text-cyan-500"></i> Đạo Hiệu Động (8)</button>
+            <button onclick="setShopFilter('consumable')" id="sflt-consumable" class="btn-dao btn-ghost !py-1.5 !px-3 text-xs shrink-0"><i class="fa-solid fa-flask text-emerald-500"></i> Đan Dược & Pháp Bảo (4)</button>
+          </div>
+        </div>
+
+        <div id="shop-panel">
+          <div id="shop-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+        </div>
+
+        <div id="inventory-panel" class="hidden">
+          <div id="inventory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/_app.js"></script>
+  <script>
+    let currentStones = 0;
+    let currentInventory = [];
+    let currentActiveFrame = null;
+    let currentActiveNameFx = null;
+    let currentStreakShield = false;
+    let currentExpBoostUntil = 0;
+    let currentShopFilter = 'all';
+    let previewingFrameKey = null;
+    let previewingNameFxKey = null;
+    let lastPreviewFocus = 'frame';
+    let _previewInitialized = false;
+
+    const SHOP_ITEMS = [
+      { id: 1,  name: 'Bùa Miễn Tử',         desc: 'Bảo vệ chuỗi tu luyện khỏi bị đứt nếu lỡ bỏ 1+ ngày không thi.', price: 150,   icon: 'fa-shield-halved',     color: 'text-emerald-400', glow: 'rgba(16,185,129,0.28)',  tag: 'Bảo vệ',      tagColor: 'bg-emerald-500/20 text-emerald-600 border-emerald-500/30', type: 'consumable' },
+      { id: 2,  name: 'Đan Dược X2 Tu Vi',   desc: 'Nhân đôi lượng Tu Vi nhận được từ mọi bài thi trong 24 giờ.',    price: 500,   icon: 'fa-flask',             color: 'text-amber-400',   glow: 'rgba(245,158,11,0.28)',  tag: 'Hot',         tagColor: 'bg-red-500/20 text-red-500 border-red-500/30',         type: 'consumable' },
+      { id: 3,  name: 'Khí Tăng Liên Hoàn',  desc: 'Cộng ngay +1 ngày vào chuỗi tu luyện hiện tại.',                 price: 300,   icon: 'fa-fire',              color: 'text-orange-400',  glow: 'rgba(249,115,22,0.28)',  tag: 'Streak',      tagColor: 'bg-orange-500/20 text-orange-500 border-orange-500/30', type: 'consumable' },
+      { id: 4,  name: 'Thẻ Đổi Danh',        desc: 'Đổi đạo hiệu hiển thị trên Phong Thần Bảng 1 lần.',              price: 1000,  icon: 'fa-id-card',           color: 'text-pink-400',    glow: 'rgba(236,72,153,0.28)',  tag: 'Hiếm',        tagColor: 'bg-purple-500/20 text-purple-500 border-purple-500/30', type: 'consumable' },
+
+      { id: 6,  frame: 'jade',      name: 'Thanh Phong Hoa Vũ',  desc: 'Tường Vân ngọc bích xoắn ốc nâng đỡ viền cam kim, sương linh vụ bay bốc và cánh hoa hồng lướt gió.', price: 3000,  glow: 'rgba(52,211,153,0.34)',  tag: 'Tiên Phong',  tagColor: 'bg-emerald-500/20 text-emerald-500 border-emerald-500/40', type: 'cosmetic' },
+      { id: 5,  frame: 'fire',      name: 'Chu Tước Niết Bàn',   desc: 'Đôi dải Hỏa Vũ đỏ vàng bập bùng uốn lượn hai bên sườn kèm khói nhiệt và tàn lửa bay vút lên.',    price: 2000,  glow: 'rgba(249,115,22,0.36)',  tag: 'Hỏa Đạo',     tagColor: 'bg-orange-500/20 text-orange-500 border-orange-500/40', type: 'cosmetic' },
+      { id: 7,  frame: 'ice',       name: 'Huyền Băng Tuyết Vũ', desc: 'Vân băng lam ngọc đính miện pha lê đỉnh đầu cùng làn sương lạnh và hoa tuyết bay lướt chéo.',    price: 2500,  glow: 'rgba(56,189,248,0.34)',  tag: 'Băng Đạo',    tagColor: 'bg-cyan-500/20 text-cyan-500 border-cyan-500/40',     type: 'cosmetic' },
+      { id: 11, frame: 'sakura',    name: 'Đào Hoa Tiên Cảnh',   desc: 'Cành đào cổ thụ nở hoa 5 cánh rung rinh trong gió xuân cùng mưa cánh hoa anh đào lướt qua mặt.',  price: 4500,  glow: 'rgba(244,63,94,0.34)',   tag: 'Tuyệt Sắc',   tagColor: 'bg-rose-500/20 text-rose-500 border-rose-500/40',     type: 'cosmetic' },
+      { id: 8,  frame: 'void',      name: 'Tinh Hà Mộng Ảnh',    desc: 'Mây tinh vân tím hồng phập phồng ôm trăng khuyết tử tinh và bụi sao lấp lánh bay lên.',           price: 5000,  glow: 'rgba(168,85,247,0.36)',  tag: 'Mộng Đạo',    tagColor: 'bg-purple-500/20 text-purple-500 border-purple-500/40', type: 'cosmetic' },
+      { id: 9,  frame: 'thunder',   name: 'Lôi Vân Thiên Phạt',  desc: 'Bệ mây Lôi Kiếp cuồn cuộn hai sườn phóng những tia thiên lôi trắng xanh chớp giật lên vòm đỉnh.', price: 7000,  glow: 'rgba(59,130,246,0.38)',  tag: 'Lôi Đạo',     tagColor: 'bg-sky-500/20 text-sky-500 border-sky-500/40',        type: 'cosmetic' },
+      { id: 12, frame: 'abyss',     name: 'U Minh Linh Diễm',    desc: 'Quỷ hỏa tường vân lục ngọc uốn lượn kèm đàn bướm linh hồn vỗ cánh bay lượn qua đạo thân.',        price: 8000,  glow: 'rgba(20,184,166,0.36)',  tag: 'Hồn Đạo',     tagColor: 'bg-teal-500/20 text-teal-500 border-teal-500/40',     type: 'cosmetic' },
+      { id: 13, frame: 'bloodmoon', name: 'Bỉ Ngạn Huyết Vụ',    desc: 'Đôi khóm hoa Bỉ Ngạn đỏ bung nhụy vàng đung đưa trong sương máu và cánh hoa đỏ bay vút lên.',     price: 9500,  glow: 'rgba(220,38,38,0.40)',   tag: 'Cổ Chân Nhân', tagColor: 'bg-red-500/20 text-red-500 border-red-500/40',        type: 'cosmetic' },
+      { id: 14, frame: 'celestial', name: 'Cửu Tiêu Tiên Vân',   desc: 'Tiên vân bạch ngọc viền kim tuyến thần thánh nâng ấn Thần Quang và bụi vàng thăng tiên.', price: 12000, glow: 'rgba(234,179,8,0.38)',   tag: 'Tiên Tôn',     tagColor: 'bg-amber-500/20 text-amber-500 border-amber-500/40',  type: 'cosmetic' },
+      { id: 10, frame: 'dragon',    name: 'Thương Long Xuất Hải', desc: 'Sóng vàng Long Vân cuồn cuộn hai sườn nâng cặp sừng Kim Long và Hỏa Long Châu chầu đỉnh.',       price: 15000, glow: 'rgba(250,204,21,0.44)',  tag: 'Chí Tôn',     tagColor: 'bg-yellow-500/25 text-amber-600 border-amber-500/50', type: 'cosmetic' },
+
+      { id: 21, name_fx: 'neon',  name: 'Lôi Điện Chân Danh',   desc: 'Chữ đạo hiệu phóng điện quang lam ngọc rực sáng trên Hồ Sơ và Phong Thần Bảng.', price: 2500,  glow: 'rgba(56,189,248,0.35)',  tag: 'Lôi Danh',   tagColor: 'bg-sky-500/20 text-sky-500 border-sky-500/40',       type: 'name_fx' },
+      { id: 22, name_fx: 'jade',  name: 'Bích Ngọc Tiên Danh',  desc: 'Ánh ngọc bích lưu chuyển thanh tao điểm ánh kim trên từng nét chữ đạo hiệu.',     price: 3000,  glow: 'rgba(16,185,129,0.35)',  tag: 'Tiên Danh',  tagColor: 'bg-emerald-500/20 text-emerald-500 border-emerald-500/40', type: 'name_fx' },
+      { id: 23, name_fx: 'frost', name: 'Hàn Băng Tuyệt Danh',  desc: 'Sương băng tinh khiết lấp lánh ánh bạc pha lê lạnh lùng cao ngạo.',              price: 3500,  glow: 'rgba(125,211,252,0.35)', tag: 'Băng Danh',  tagColor: 'bg-cyan-500/20 text-cyan-500 border-cyan-500/40',     type: 'name_fx' },
+      { id: 24, name_fx: 'fire',  name: 'Chu Tước Viêm Danh',   desc: 'Ngọn lửa đỏ rực chuyển vàng kim cuộn chảy dọc theo đạo hiệu của bạn.',           price: 4500,  glow: 'rgba(249,115,22,0.38)',  tag: 'Hỏa Danh',   tagColor: 'bg-orange-500/20 text-orange-500 border-orange-500/40', type: 'name_fx' },
+      { id: 25, name_fx: 'void',  name: 'Hư Không Tinh Danh',   desc: 'Dải tinh vân tím huyền ảo lấp lánh ánh sao đêm sâu thẳm.',                       price: 6000,  glow: 'rgba(168,85,247,0.38)',  tag: 'Mộng Danh',  tagColor: 'bg-purple-500/20 text-purple-500 border-purple-500/40', type: 'name_fx' },
+      { id: 26, name_fx: 'blood', name: 'Huyết Ma Chân Danh',   desc: 'Sắc đỏ huyết ngục pha kim quang uy nghiêm chuẩn phong thái Cổ Chân Nhân.',       price: 8500,  glow: 'rgba(220,38,38,0.42)',   tag: 'Ma Tôn',     tagColor: 'bg-red-500/20 text-red-500 border-red-500/40',        type: 'name_fx' },
+      { id: 27, name_fx: 'prism', name: 'Thất Sắc Lưu Ly Danh', desc: 'Cầu vồng lưu ly 7 sắc chuyển động liên hoàn rực rỡ bậc nhất toàn cõi.',          price: 11000, glow: 'rgba(236,72,153,0.40)',  tag: 'Thần Phẩm',  tagColor: 'bg-pink-500/20 text-pink-500 border-pink-500/40',     type: 'name_fx' },
+      { id: 28, name_fx: 'gold',  name: 'Hoàng Kim Đế Danh',    desc: 'Ánh kim rồng vàng 24K quét sáng vương giả dành cho bậc Chí Tôn.',                price: 14000, glow: 'rgba(234,179,8,0.45)',   tag: 'Đế Tôn',     tagColor: 'bg-amber-500/20 text-amber-600 border-amber-500/50',  type: 'name_fx' }
+    ];
+
+    const FRAME_MAP = {
+      fire: 5, jade: 6, ice: 7, void: 8, thunder: 9, dragon: 10,
+      sakura: 11, abyss: 12, bloodmoon: 13, celestial: 14
+    };
+    const NAME_FX_MAP = {
+      neon: 21, jade: 22, frost: 23, fire: 24, void: 25, blood: 26, prism: 27, gold: 28
+    };
+
+    function getUserAvatarUrl() {
+      const u = window.currentUser;
+      if (u && u.avatar) return u.avatar;
+      const seed = encodeURIComponent((u && (u.email || u.name)) || 'dao');
+      return `https://api.dicebear.com/7.x/bottts-neutral/svg?seed=${seed}`;
+    }
+
+    async function initShop() {
+      const user = await checkAuth(false);
+      if (!user) return;
+      renderAppShell('van-tinh-cac', 'Vạn Tinh Các', 'Cửa hàng bảo vật');
+      await refreshShopState();
+    }
+
+    async function refreshShopState() {
+      let meData = null;
+      let shopData = null;
+
+      try { meData = await api('/api/auth', { action: 'me' }); } catch (e) { }
+      try { shopData = await api('/api/shop', {}, { method: 'GET' }); } catch (e) { }
+
+      const shopStones = shopData?.stones ?? shopData?.data?.stones;
+      const shopHasStones = shopData?.ok && shopStones !== undefined && shopStones !== null;
+      const meStones = meData?.spirit_stones ?? meData?.spiritStones;
+
+      if (shopHasStones) {
+        currentStones = Number(shopStones);
+        currentInventory = shopData.inventory || shopData.data?.inventory || [];
+        currentActiveFrame = shopData.active_frame || shopData.data?.active_frame || null;
+        currentActiveNameFx = shopData.active_name_fx || shopData.data?.active_name_fx || null;
+        currentStreakShield = !!(shopData.streak_shield ?? shopData.data?.streak_shield);
+        currentExpBoostUntil = Number(shopData.exp_boost_until ?? shopData.data?.exp_boost_until ?? 0);
+        if (shopData.streak !== undefined && window.currentUser) window.currentUser.streak = shopData.streak;
+        if (shopData.name && window.currentUser) window.currentUser.name = shopData.name;
+      } else {
+        currentStones = Number(meStones ?? 0);
+        currentInventory = meData?.inventory || [];
+        currentActiveFrame = meData?.active_frame || null;
+        currentActiveNameFx = meData?.active_name_fx || null;
+        currentStreakShield = !!meData?.streak_shield;
+        currentExpBoostUntil = Number(meData?.exp_boost_until ?? 0);
+      }
+
+      if (window.currentUser) {
+        window.currentUser.spirit_stones = currentStones;
+        window.currentUser.spiritStones = currentStones;
+        window.currentUser.inventory = currentInventory;
+        window.currentUser.active_frame = currentActiveFrame;
+        window.currentUser.active_name_fx = currentActiveNameFx;
+      }
+
+      if (!_previewInitialized) {
+        previewingFrameKey = currentActiveFrame || 'jade';
+        previewingNameFxKey = currentActiveNameFx || null;
+        lastPreviewFocus = currentActiveNameFx && !currentActiveFrame ? 'name_fx' : 'frame';
+        _previewInitialized = true;
+      }
+      renderAppShell('van-tinh-cac', 'Vạn Tinh Các', 'Cửa hàng bảo vật');
+      renderAll();
+    }
+
+    function setShopFilter(flt) {
+      currentShopFilter = flt;
+      if (flt === 'name_fx') lastPreviewFocus = 'name_fx';
+      else if (flt === 'cosmetic') lastPreviewFocus = 'frame';
+      ['all', 'cosmetic', 'name_fx', 'consumable'].forEach(k => {
+        const b = document.getElementById('sflt-' + k);
+        if (!b) return;
+        b.className = k === flt
+          ? 'btn-dao btn-gold !py-1.5 !px-3 text-xs shrink-0'
+          : 'btn-dao btn-ghost !py-1.5 !px-3 text-xs shrink-0';
+      });
+      renderTryOnBanner();
+      renderShop();
+    }
+
+    function previewFrameOnBanner(frameKey) {
+      previewingFrameKey = frameKey;
+      lastPreviewFocus = 'frame';
+      renderTryOnBanner();
+      document.getElementById('frame-tryon-banner')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function previewNameFxOnBanner(fxKey) {
+      previewingNameFxKey = fxKey;
+      lastPreviewFocus = 'name_fx';
+      renderTryOnBanner();
+      document.getElementById('frame-tryon-banner')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function resetTryOnPreview() {
+      previewingFrameKey = currentActiveFrame || null;
+      previewingNameFxKey = currentActiveNameFx || null;
+      renderTryOnBanner();
+    }
+
+    function renderTryOnBanner() {
+      const avImg = document.getElementById('tryon-avatar-img');
+      if (avImg) avImg.src = getUserAvatarUrl();
+      const uName = document.getElementById('tryon-user-name');
+      const rawUserName = window.currentUser?.name || (window.currentUser?.email ? window.currentUser.email.split('@')[0] : 'Đạo Hữu');
+      if (uName) {
+        uName.innerHTML = previewingNameFxKey
+          ? renderStyledUserName(rawUserName, previewingNameFxKey)
+          : escapeHtml(rawUserName);
+      }
+
+      const holder = document.getElementById('tryon-frame-holder');
+      const titleEl = document.getElementById('tryon-frame-title');
+      const descEl = document.getElementById('tryon-frame-desc');
+      const statusEl = document.getElementById('tryon-status-label');
+      const actionsEl = document.getElementById('tryon-actions');
+      if (!holder) return;
+
+      holder.className = 'w-[72px] h-[72px]' + (previewingFrameKey ? ` frame-${previewingFrameKey}` : '');
+      if (typeof window._refreshAvatarVfx === 'function') window._refreshAvatarVfx();
+      const frameItem = previewingFrameKey ? SHOP_ITEMS.find(i => i.frame === previewingFrameKey) : null;
+      const nameFxItem = previewingNameFxKey ? SHOP_ITEMS.find(i => i.name_fx === previewingNameFxKey) : null;
+
+      if (!frameItem && !nameFxItem) {
+        titleEl.textContent = 'Chưa đeo trang sức';
+        descEl.textContent = 'Bấm nút "Thử" ở bất kỳ Linh Khung hoặc Đạo Hiệu Động nào bên dưới để ướm thử trực tiếp!';
+        statusEl.textContent = 'Phòng Thử Bảo Vật';
+        actionsEl.innerHTML = '';
+        return;
+      }
+
+      const focusItem = (typeof lastPreviewFocus !== 'undefined' && lastPreviewFocus === 'name_fx' && nameFxItem)
+        ? nameFxItem
+        : (frameItem || nameFxItem);
+      const isEquipped = focusItem.type === 'name_fx'
+        ? currentActiveNameFx === focusItem.name_fx
+        : currentActiveFrame === focusItem.frame;
+      const owned = ownedQty(focusItem.id) > 0;
+      titleEl.textContent = [frameItem?.name, nameFxItem?.name].filter(Boolean).join(' + ');
+      descEl.textContent = focusItem.desc;
+      statusEl.textContent = isEquipped ? `Đang trang bị: ${focusItem.name}` : `Đang ướm thử: ${focusItem.name}`;
+
+      let btns = '';
+      if (isEquipped) {
+        const unSlot = focusItem.type === 'name_fx' ? 'name_fx' : 'frame';
+        btns += `<button onclick="unequipItem('${unSlot}')" class="btn-dao btn-ghost text-xs text-red-500"><i class="fa-solid fa-ban"></i> Tháo ${focusItem.type === 'name_fx' ? 'Đạo Hiệu' : 'Khung'}</button>`;
+      } else if (owned) {
+        btns += `<button onclick="useItem(${focusItem.id})" class="btn-dao btn-gold text-xs"><i class="fa-solid fa-wand-magic-sparkles"></i> Trang Bị Ngay</button>`;
+      } else {
+        const canBuy = currentStones >= focusItem.price;
+        btns += `<button onclick="buyItem(${focusItem.id})" ${canBuy ? '' : 'disabled'} class="btn-dao btn-gold text-xs"><i class="fa-solid fa-gem"></i> Đổi (${focusItem.price.toLocaleString('vi-VN')})</button>`;
+      }
+      if (previewingFrameKey !== currentActiveFrame || previewingNameFxKey !== currentActiveNameFx) {
+        btns += `<button onclick="resetTryOnPreview()" class="btn-dao btn-ghost text-xs">Về hiện tại</button>`;
+      }
+      actionsEl.innerHTML = btns;
+    }
+
+    function switchShopTab(tab) {
+      document.getElementById('shop-panel').classList.toggle('hidden', tab !== 'shop');
+      document.getElementById('inventory-panel').classList.toggle('hidden', tab !== 'inventory');
+      document.getElementById('shop-cat-filters').classList.toggle('hidden', tab !== 'shop');
+      document.getElementById('tab-btn-shop').className = tab === 'shop' ? 'btn-dao btn-gold !py-2 !px-4 text-xs' : 'btn-dao btn-ghost !py-2 !px-4 text-xs';
+      document.getElementById('tab-btn-inv').className  = tab === 'inventory' ? 'btn-dao btn-gold !py-2 !px-4 text-xs' : 'btn-dao btn-ghost !py-2 !px-4 text-xs';
+    }
+
+    function ownedQty(itemId) {
+      const entry = currentInventory.find(x => Number(x.item_id) === Number(itemId));
+      return entry ? Number(entry.qty || 0) : 0;
+    }
+
+    function isActiveCosmetic(itemId) {
+      const item = SHOP_ITEMS.find(i => i.id === Number(itemId));
+      if (!item) return false;
+      if (item.type === 'cosmetic') {
+        const frameId = FRAME_MAP[currentActiveFrame];
+        return frameId === item.id;
+      }
+      if (item.type === 'name_fx') {
+        const fxId = NAME_FX_MAP[currentActiveNameFx];
+        return fxId === item.id;
+      }
+      return false;
+    }
+
+    function isItemActive(itemId) {
+      if (itemId === 1) return currentStreakShield;
+      if (itemId === 2) return currentExpBoostUntil > Date.now();
+      return isActiveCosmetic(itemId);
+    }
+
+    function renderAll() {
+      document.getElementById('shop-stones').textContent = currentStones.toLocaleString('vi-VN');
+      const totalOwned = currentInventory.reduce((s, x) => s + (x.qty || 0), 0);
+      document.getElementById('inv-count').textContent = totalOwned;
+      renderTryOnBanner();
+      renderShop();
+      renderInventory();
+    }
+
+    function renderItemVisualStage(item) {
+      const userAv = escapeHtml(getUserAvatarUrl());
+      if (item.type === 'cosmetic') {
+        return `
+          <div class="discord-frame-stage" style="--stage-glow: ${item.glow || 'rgba(255,255,255,0.16)'}">
+            <div class="w-[68px] h-[68px] frame-${item.frame}">
+              <div class="avatar-frame-wrap w-full h-full">
+                <img src="${userAv}" alt="${escapeHtml(item.name)}" class="w-full h-full rounded-full object-cover shadow-md" />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      if (item.type === 'name_fx') {
+        const u = window.currentUser || {};
+        const sampleName = u.name || (u.email ? u.email.split('@')[0] : 'Đạo Hữu');
+        const styled = typeof renderStyledUserName === 'function'
+          ? renderStyledUserName(sampleName, item.name_fx, 'text-lg tracking-wide')
+          : `<span class="dao-name-fx-${item.name_fx} text-lg">${escapeHtml(sampleName)}</span>`;
+        return `
+          <div class="discord-frame-stage flex-col gap-2 px-3" style="--stage-glow: ${item.glow || 'rgba(255,255,255,0.18)'}">
+            <div class="stage-sub-label text-[10px] uppercase tracking-widest font-bold">Đạo Hiệu Động</div>
+            <div class="px-3.5 py-2 rounded-xl bg-black/45 border border-white/15 max-w-full truncate text-center shadow-inner">
+              ${styled}
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="discord-frame-stage" style="--stage-glow: ${item.glow || 'rgba(16,185,129,0.22)'}">
+          <div class="w-16 h-16 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center shadow-inner group-hover:scale-110 transition">
+            <i class="fa-solid ${item.icon} text-2xl ${item.color}"></i>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderShop() {
+      const list = currentShopFilter === 'all'
+        ? SHOP_ITEMS
+        : SHOP_ITEMS.filter(i => i.type === currentShopFilter);
+
+      document.getElementById('shop-grid').innerHTML = list.map(item => {
+        const qty = ownedQty(item.id);
+        const owned = qty > 0;
+        const isCosmetic = item.type === 'cosmetic' || item.type === 'name_fx';
+        const canBuy = currentStones >= item.price && !(isCosmetic && owned);
+        const isActive = isItemActive(item.id);
+
+        let buyBtnLabel, buyBtnClass, buyDisabled = false;
+        if (isCosmetic && owned) {
+          buyBtnLabel = isActive ? 'Đang Trang Bị' : 'Đã Sở Hữu';
+          buyBtnClass = 'btn-dao btn-ghost flex-1 text-xs opacity-75 cursor-default';
+          buyDisabled = true;
+        } else if (!canBuy) {
+          buyBtnLabel = 'Thiếu Linh Thạch';
+          buyBtnClass = 'btn-dao btn-ghost flex-1 text-xs opacity-55 cursor-not-allowed';
+          buyDisabled = true;
+        } else {
+          buyBtnLabel = 'Đổi Ngay';
+          buyBtnClass = 'btn-dao btn-gold flex-1 text-xs';
+        }
+
+        const activeBadge = isActive
+          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold border bg-emerald-500/20 text-emerald-500 border-emerald-500/40"><i class="fa-solid fa-circle-check mr-0.5"></i>Đang dùng</span>`
+          : (qty > 0 && !isCosmetic
+            ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold border bg-amber-500/20 text-amber-600 border-amber-500/40">Túi ×${qty}</span>`
+            : `<span></span>`);
+
+        const tryBtn = item.type === 'cosmetic'
+          ? `<button type="button" onclick="previewFrameOnBanner('${item.frame}')" class="btn-dao btn-ghost !px-3 text-xs" title="Ướm thử lên Avatar của bạn"><i class="fa-solid fa-eye"></i> Thử</button>`
+          : (item.type === 'name_fx'
+            ? `<button type="button" onclick="previewNameFxOnBanner('${item.name_fx}')" class="btn-dao btn-ghost !px-3 text-xs" title="Ướm thử Đạo Hiệu Động"><i class="fa-solid fa-eye"></i> Thử</button>`
+            : '');
+
+        return `
+          <div class="dao-card p-4 flex flex-col justify-between group hover:border-[var(--primary)] transition">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                ${activeBadge}
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold border ${item.tagColor}">${item.tag}</span>
+              </div>
+
+              ${renderItemVisualStage(item)}
+
+              <div class="text-center space-y-1 pt-1">
+                <h3 class="font-serif-dao font-bold text-base text-white">${escapeHtml(item.name)}</h3>
+                <p class="text-xs text-slate-400 line-clamp-2 min-h-[2.4rem]">${escapeHtml(item.desc)}</p>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-[var(--border)] space-y-2.5">
+              <div class="text-base font-extrabold text-emerald-500 flex items-center justify-center gap-1.5 num-font">
+                <i class="fa-solid fa-gem text-cyan-400 text-xs"></i> ${item.price.toLocaleString('vi-VN')} Linh Thạch
+              </div>
+              <div class="flex items-center gap-2">
+                ${tryBtn}
+                <button type="button" onclick="buyItem(${item.id})" ${buyDisabled ? 'disabled' : ''} class="${buyBtnClass}">
+                  <i class="fa-solid ${isCosmetic && owned ? 'fa-check' : (canBuy ? 'fa-bag-shopping' : 'fa-lock')}"></i>
+                  <span>${buyBtnLabel}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderInventory() {
+      const grid = document.getElementById('inventory-grid');
+      const ownedItems = SHOP_ITEMS.filter(i => ownedQty(i.id) > 0);
+      if (ownedItems.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full dao-card p-12 text-center space-y-3">
+            <i class="fa-solid fa-box-open text-4xl text-slate-500"></i>
+            <div class="font-serif-dao text-lg font-bold text-white">Túi Trữ Vật Trống</div>
+            <p class="text-sm text-slate-400">Đạo hữu chưa có bảo vật nào. Hãy ghé Cửa Hàng!</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = ownedItems.map(item => {
+        const qty = ownedQty(item.id);
+        const isCosmetic = item.type === 'cosmetic' || item.type === 'name_fx';
+        const isActive = isItemActive(item.id);
+        const unSlot = item.type === 'name_fx' ? 'name_fx' : 'frame';
+
+        let actionBtn;
+        if (isCosmetic) {
+          actionBtn = isActive
+            ? `<button onclick="unequipItem('${unSlot}')" class="btn-dao btn-ghost w-full text-xs text-red-500"><i class="fa-solid fa-ban"></i> Tháo Trang Bị</button>`
+            : `<button onclick="useItem(${item.id})" class="btn-dao btn-gold w-full text-xs"><i class="fa-solid fa-wand-magic-sparkles"></i> Trang Bị</button>`;
+        } else if (isActive && (item.id === 1 || item.id === 2)) {
+          actionBtn = `<button disabled class="btn-dao btn-ghost w-full text-xs text-emerald-500 cursor-default"><i class="fa-solid fa-circle-check"></i> Đang Hiệu Lực</button>`;
+        } else {
+          actionBtn = `<button onclick="useItem(${item.id})" class="btn-dao btn-gold w-full text-xs"><i class="fa-solid fa-hand-sparkles"></i> Sử Dụng</button>`;
+        }
+
+        return `
+          <div class="dao-card p-4 flex flex-col justify-between group">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${item.tagColor}">${item.tag}</span>
+                ${qty > 1 ? `<span class="text-xs font-bold text-amber-500 num-font">×${qty}</span>` : ''}
+              </div>
+              ${renderItemVisualStage(item)}
+              <div class="text-center space-y-1 pt-1">
+                <h3 class="font-serif-dao font-bold text-base text-white">${escapeHtml(item.name)}</h3>
+                <p class="text-xs text-slate-400 line-clamp-2 min-h-[2.4rem]">${escapeHtml(item.desc)}</p>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-[var(--border)]">
+              ${actionBtn}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    let _buyLock = false;
+    async function buyItem(itemId) {
+      if (_buyLock) return;
+      const item = SHOP_ITEMS.find(i => i.id === itemId);
+      if (!item) return;
+      if (currentStones < item.price) return toast('Đạo hữu không đủ Linh Thạch để đổi bảo vật này!', 'warning');
+      if ((item.type === 'cosmetic' || item.type === 'name_fx') && ownedQty(itemId) > 0) return toast('Bảo vật này đã có trong túi!', 'warning');
+      if (!confirm(`Đổi "${item.name}" với giá ${item.price.toLocaleString('vi-VN')} Linh Thạch?`)) return;
+
+      _buyLock = true;
+      try {
+        const res = await api('/api/shop', { action: 'buy', item_id: itemId });
+        if (!res || !res.ok) throw new Error(res?.reason || 'Lỗi mua');
+        previewingFrameKey = res.active_frame || previewingFrameKey;
+        previewingNameFxKey = res.active_name_fx || previewingNameFxKey;
+        await refreshShopState();
+        toast(res.message || 'Đã đổi bảo vật!', 'success');
+      } catch (e) {
+        toast('Lỗi đổi bảo vật: ' + (e.message || e), 'error');
+      } finally {
+        _buyLock = false;
+      }
+    }
+
+    let _actionLock = false;
+    async function useItem(itemId) {
+      if (_actionLock) return;
+      const item = SHOP_ITEMS.find(i => i.id === itemId);
+      if (!item) return;
+      let payload = { action: 'use', item_id: itemId };
+
+      if (itemId === 4) {
+        const newName = prompt('Nhập đạo hiệu mới (tối đa 32 ký tự):');
+        if (!newName || !newName.trim()) return;
+        payload.new_name = newName.trim();
+      } else if (item.type !== 'cosmetic' && item.type !== 'name_fx') {
+        if (!confirm(`Sử dụng "${item.name}"?`)) return;
+      }
+
+      _actionLock = true;
+      try {
+        const res = await api('/api/shop', payload);
+        if (!res || !res.ok) throw new Error(res?.reason || 'Lỗi sử dụng');
+        if (item.type === 'cosmetic') previewingFrameKey = item.frame;
+        if (item.type === 'name_fx') previewingNameFxKey = item.name_fx;
+        await refreshShopState();
+        toast(res.message || 'Đã trang bị!', 'success');
+      } catch (e) {
+        toast('Lỗi sử dụng: ' + (e.message || e), 'error');
+      } finally {
+        _actionLock = false;
+      }
+    }
+
+    async function unequipItem(slot = 'frame') {
+      if (_actionLock) return;
+      _actionLock = true;
+      try {
+        const res = await api('/api/shop', { action: 'unequip', slot });
+        if (!res || !res.ok) throw new Error(res?.reason || 'Lỗi tháo trang bị');
+        if (slot === 'name_fx' || slot === 'all') previewingNameFxKey = null;
+        if (slot === 'frame' || slot === 'all') previewingFrameKey = null;
+        await refreshShopState();
+        toast(res.message || 'Đã tháo trang bị!', 'success');
+      } catch (e) {
+        toast('Lỗi: ' + (e.message || e), 'error');
+      } finally {
+        _actionLock = false;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initShop);
+  </script>
+</body>
+</html>

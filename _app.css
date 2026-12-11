@@ -1,0 +1,3674 @@
+/* file: _app.css */
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Lexend:wght@500;600;700;800&family=Noto+Serif:wght@600;700;800&display=swap');
+
+:root {
+  --primary: hsl(0, 72%, 43%);
+  --primary-color: hsl(0, 72%, 43%);
+  --primary-hover: hsl(0, 76%, 36%);
+  --primary-accent: hsl(0, 82%, 55%);
+  --primary-rgb: 185, 28, 28;
+  --primary-light: hsl(0, 43%, 95%);
+  --dao-gold: #c99738;
+  --dao-gold-rgb: 201, 151, 56;
+  --bg-color: hsl(0, 20%, 96.5%);
+  --bg-body: hsl(0, 20%, 96.5%);
+  --surface: rgba(255, 253, 249, 0.86);
+  --surface-solid: #fffdf9;
+  --text-main: #1e1b18;
+  --text-muted: hsl(0, 10%, 44%);
+  --border: hsl(0, 52%, 83%);
+  --border-hover: hsl(0, 72%, 43%);
+  --btn-bg: #fffdf9;
+  --card-shadow:
+    0 10px 26px -10px rgba(28, 20, 14, 0.07),
+    0 2px 6px rgba(28, 20, 14, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  --card-shadow-hover:
+    0 14px 32px -10px rgba(var(--primary-rgb), 0.20),
+    0 4px 12px rgba(var(--dao-gold-rgb), 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --theme-glow: rgba(var(--primary-rgb), 0.30);
+
+  --tsa-primary: #ce1628;
+  --tsa-primary-hover: #dc5c68;
+  --tsa-secondary: #1c3664;
+  --tsa-secondary-hover: #607292;
+  --tsa-secondary-active: #0e2142;
+
+  /* Toàn bộ kích thước khung chuẩn 90% gọn gàng, thanh thoát */
+  --sidebar-w: 238px;
+  --topbar-h: 61px;
+  --radius-sm: 9px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 20px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input, textarea, [contenteditable="true"] {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}
+
+html {
+  font-size: 13.5px;
+}
+
+html, body {
+  background-color: var(--bg-color) !important;
+  color: var(--text-main) !important;
+  font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(ellipse 850px 580px at 14% 8%, rgba(var(--primary-rgb), 0.07), transparent 68%),
+    radial-gradient(ellipse 780px 540px at 88% 92%, rgba(var(--dao-gold-rgb), 0.075), transparent 68%) !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html.dao-no-bg-fx,
+html.dao-no-bg-fx body {
+  background-image: none !important;
+}
+
+body::before {
+  display: none !important;
+}
+
+.font-serif-dao {
+  font-family: 'Noto Serif', 'Cormorant Garamond', 'Lexend', serif;
+  letter-spacing: 0.01em;
+  font-weight: 700;
+}
+
+.font-display, .num-font {
+  font-family: 'Lexend', 'Be Vietnam Pro', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border, #94a3b866);
+  background-clip: padding-box;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  transition: background-color 0.2s;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary, #b91c1c);
+}
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: clip;
+  position: relative;
+  z-index: 1;
+}
+
+.dao-sidebar {
+  width: var(--sidebar-w);
+  max-width: 86vw;
+  background: linear-gradient(180deg, rgba(255, 253, 249, 0.85) 0%, rgba(252, 248, 241, 0.82) 100%);
+  border-right: 1px solid var(--border);
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 6px 0 28px rgba(28, 20, 14, 0.04), inset -1px 0 0 rgba(255, 255, 255, 0.65);
+}
+
+.dao-sb-head {
+  padding: 14px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.dao-sb-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 0%;
+  text-decoration: none;
+}
+.dao-sb-logo-box {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  flex-shrink: 0 !important;
+  border-radius: 14px;
+  background: var(--primary-light);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s ease;
+}
+.dao-sb-brand:hover .dao-sb-logo-box {
+  transform: scale(1.05);
+}
+.dao-sb-logo-box > img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  display: block;
+}
+.dao-sb-brand-text {
+  min-width: 0;
+  flex: 1 1 0%;
+}
+.dao-sb-brand-title {
+  font-family: 'Lexend', sans-serif;
+  font-weight: 800;
+  font-size: 12.2px;
+  letter-spacing: 0;
+  line-height: 1.25;
+  color: var(--primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dao-sb-brand-sub {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dao-sb-close-btn {
+  display: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 18px;
+  cursor: pointer;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+.dao-sb-close-btn:hover {
+  color: var(--primary);
+  background: var(--primary-light);
+}
+.dao-sb-card {
+  margin: 14px 14px;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 10px rgba(28, 20, 14, 0.04);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+html.dao-dark .dao-sb-card {
+  background: #191922 !important;
+  border-color: rgba(255, 255, 255, 0.095) !important;
+}
+.dao-sb-user-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+.dao-sb-avatar-slot {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.dao-sb-avatar-wrap {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  flex-shrink: 0 !important;
+}
+.dao-sb-avatar-wrap > img:not(.dao-apng-frame) {
+  width: 44px !important;
+  height: 44px !important;
+  max-width: 44px !important;
+  max-height: 44px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  display: block;
+}
+.dao-sb-user-info {
+  min-width: 0;
+  flex: 1 1 0%;
+  overflow: hidden;
+}
+.dao-sb-user-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dao-sb-realm-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  min-width: 0;
+}
+.dao-sb-realm-line > i {
+  flex-shrink: 0;
+}
+.dao-sb-realm-line > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dao-sb-streak-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #ea580c;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html.dao-dark .dao-sb-streak-line {
+  color: #fb923c;
+}
+.dao-sb-streak-line > i {
+  flex-shrink: 0;
+}
+.dao-sb-exp-box {
+  margin-top: 12px;
+  padding-top: 9px;
+  border-top: 1px solid var(--primary-light);
+}
+.dao-sb-exp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 5px;
+}
+.dao-sb-exp-val {
+  font-weight: 700;
+  color: var(--primary);
+  white-space: nowrap;
+}
+.dao-sb-sec-label {
+  padding: 4px 18px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.dao-sb-nav {
+  flex: 1 1 auto !important;
+  min-height: 0;
+  padding: 6px 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.dao-sb-foot {
+  margin-top: auto;
+  padding: 14px;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.dao-sb-logout-btn {
+  width: 100%;
+  justify-content: flex-start !important;
+  color: #dc2626 !important;
+}
+html.dao-dark .dao-sb-logout-btn {
+  color: #f87171 !important;
+}
+.dao-sidebar .hidden:not([class*="sm:"]):not([class*="md:"]):not([class*="lg:"]),
+.dao-topbar .hidden:not([class*="sm:"]):not([class*="md:"]):not([class*="lg:"]) {
+  display: none !important;
+}
+.dao-tb-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 0%;
+}
+.dao-tb-menu-btn {
+  display: none !important;
+  padding: 8px 10px !important;
+  flex-shrink: 0;
+  color: var(--primary) !important;
+}
+.dao-tb-titles {
+  min-width: 0;
+  flex: 1 1 0%;
+}
+.dao-tb-title {
+  margin: 0;
+  font-family: 'Lexend', sans-serif;
+  font-weight: 800;
+  font-size: clamp(1rem, 2.2vw, 1.22rem);
+  color: var(--primary);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dao-tb-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dao-tb-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.dao-tb-realm-exp {
+  font-weight: 800;
+  margin-left: 4px;
+}
+.dao-bell-dd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+}
+.dao-bell-dd-title {
+  font-family: 'Noto Serif', 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.dao-bell-dd-close {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.dao-bell-dd-list > * + * {
+  margin-top: 8px;
+}
+.dao-tb-profile-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border-radius: 9999px;
+  background: var(--surface-solid, #ffffff);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  text-decoration: none;
+  transition: border-color 0.2s ease;
+}
+.dao-tb-profile-pill:hover {
+  border-color: var(--primary);
+}
+html.dao-dark .dao-tb-profile-pill {
+  background: #191922 !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+.dao-tb-profile-name {
+  display: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+@media (min-width: 768px) {
+  .dao-tb-profile-pill { padding-right: 12px; }
+  .dao-tb-profile-name { display: inline; }
+}
+@media (max-width: 639px) {
+  .dao-tb-sub,
+  .dao-tb-realm {
+    display: none !important;
+  }
+}
+@media (max-width: 1023px) {
+  .dao-sb-close-btn { display: inline-flex; }
+  .dao-tb-menu-btn { display: inline-flex !important; }
+}
+.dao-tb-avatar-wrap {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  flex-shrink: 0 !important;
+}
+.dao-tb-avatar-wrap > img:not(.dao-apng-frame) {
+  width: 32px !important;
+  height: 32px !important;
+  max-width: 32px !important;
+  max-height: 32px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  display: block;
+}
+#podium-top3 .avatar-frame-wrap {
+  width: 5rem;
+  height: 5rem;
+}
+#podium-top3 .avatar-frame-wrap > img:not(.dao-apng-frame) {
+  width: 5rem !important;
+  height: 5rem !important;
+  max-width: 5rem !important;
+  max-height: 5rem !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+}
+#server-rank-tbody .avatar-frame-wrap {
+  width: 2rem;
+  height: 2rem;
+}
+#server-rank-tbody .avatar-frame-wrap > img:not(.dao-apng-frame) {
+  width: 2rem !important;
+  height: 2rem !important;
+  max-width: 2rem !important;
+  max-height: 2rem !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+}
+
+.dao-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 15, 12, 0.52);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  z-index: 1100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+.dao-sidebar-backdrop.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dao-main {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+.dao-topbar {
+  height: var(--topbar-h);
+  max-width: 100%;
+  gap: 0.75rem;
+  background: linear-gradient(90deg, rgba(255, 253, 249, 0.84) 0%, rgba(253, 249, 242, 0.88) 50%, rgba(255, 253, 249, 0.84) 100%);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 4px 20px rgba(28, 20, 14, 0.035), inset 0 -1px 0 rgba(255, 255, 255, 0.55);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dao-content {
+  flex: 1;
+  min-width: 0;
+  padding: 1.5rem;
+  max-width: min(1260px, 100%);
+  width: 100%;
+  margin: 0 auto;
+}
+
+.katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 0;
+}
+.katex-display > .katex {
+  white-space: nowrap !important;
+}
+
+/* Cho phép công thức KaTeX inline ($...$) tự ngắt dòng giữa các cụm .base khi chạm mép phải
+   TUYỆT ĐỐI KHÔNG đặt overflow trên .katex hay .katex .base để giữ chuẩn baseline 100% */
+:not(.katex-display) > .katex {
+  white-space: normal;
+}
+
+/* Khung bảng dữ liệu khoa học / ngữ liệu (chống Tailwind Preflight xóa viền) */
+.passage-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 14px 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+.passage-table-wrap table,
+.er-passage-body table,
+.tm-passage-box table,
+[id^="rv-passage-"] table,
+.er-q-content-wrap table:not(.er-tf-table) {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  margin: 0 !important;
+  font-size: 0.92em;
+  background: #ffffff;
+}
+.er-passage-body table,
+.tm-passage-box table,
+[id^="rv-passage-"] table,
+.er-q-content-wrap table:not(.er-tf-table) {
+  border: 1px solid #cbd5e1 !important;
+}
+.passage-table-wrap table {
+  border: none !important;
+}
+.passage-table-wrap th,
+.passage-table-wrap td,
+.er-passage-body th,
+.er-passage-body td,
+.tm-passage-box th,
+.tm-passage-box td,
+[id^="rv-passage-"] th,
+[id^="rv-passage-"] td,
+.er-q-content-wrap table:not(.er-tf-table) th,
+.er-q-content-wrap table:not(.er-tf-table) td {
+  border: 1px solid #cbd5e1 !important;
+  padding: 8px 12px !important;
+  text-align: center;
+  vertical-align: middle;
+  color: #1e293b;
+}
+.passage-table-wrap thead th,
+.er-passage-body thead th,
+.tm-passage-box thead th,
+[id^="rv-passage-"] thead th,
+.er-q-content-wrap table:not(.er-tf-table) thead th {
+  background: #f1f5f9 !important;
+  font-weight: 700;
+  color: #0f172a;
+  border-bottom: 2px solid #94a3b8 !important;
+}
+.passage-table-wrap tbody tr:nth-child(even),
+.er-passage-body tbody tr:nth-child(even),
+.tm-passage-box tbody tr:nth-child(even),
+[id^="rv-passage-"] tbody tr:nth-child(even),
+.er-q-content-wrap table:not(.er-tf-table) tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+@media (max-width: 1023px) {
+  .dao-sidebar {
+    width: min(292px, 86vw);
+    transform: translateX(calc(-100% - 24px));
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 1110;
+    background: var(--surface-solid, #fffdf9) !important;
+    box-shadow: none;
+    transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.26s;
+  }
+  html.dao-dark .dao-sidebar {
+    background: #111116 !important;
+  }
+  .dao-sidebar.open {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+    box-shadow: 12px 0 36px rgba(0, 0, 0, 0.28);
+    transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
+  }
+  html.dao-dark .dao-sidebar.open {
+    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.72);
+  }
+  .dao-main { margin-left: 0; }
+  .dao-topbar { padding: 0 0.85rem; }
+  .dao-content { padding: 0.85rem; padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (max-width: 768px) {
+  .dao-input, .dao-select, .dao-textarea {
+    font-size: 16px !important;
+  }
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  margin: 0.22rem 0.75rem;
+  border-radius: 13px;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  border: 1px solid transparent;
+  position: relative;
+  transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-item i {
+  width: 1.25rem;
+  text-align: center;
+  font-size: 1rem;
+  color: var(--text-muted);
+  transition: transform 0.24s ease, color 0.24s ease, filter 0.24s ease;
+}
+.nav-item:hover {
+  color: var(--primary);
+  background: linear-gradient(90deg, var(--primary-light), transparent 92%);
+  border-color: rgba(var(--primary-rgb), 0.18);
+  transform: translateX(2px);
+}
+.nav-item:hover i {
+  color: var(--primary);
+  transform: scale(1.1);
+}
+.nav-item.active {
+  color: var(--primary);
+  background: linear-gradient(90deg, var(--primary-light) 0%, rgba(var(--dao-gold-rgb), 0.08) 100%);
+  border-color: rgba(var(--primary-rgb), 0.32);
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--primary), 0 4px 14px -4px rgba(var(--primary-rgb), 0.16);
+}
+.nav-item.active i {
+  color: var(--primary);
+  filter: drop-shadow(0 0 6px rgba(var(--primary-rgb), 0.32));
+}
+
+.dao-card, .bento-card {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(var(--dao-gold-rgb), 0.065), transparent 48%),
+    radial-gradient(circle at 0% 100%, rgba(var(--primary-rgb), 0.04), transparent 52%),
+    var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--card-shadow);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  position: relative;
+  overflow: hidden;
+  color: var(--text-main);
+}
+
+/* Hoa văn góc ấn triện mảnh tinh tế của mỹ thuật cổ phong */
+.dao-card::before,
+.vtcg-card::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: calc(var(--radius-xl) - 5px);
+  pointer-events: none;
+  z-index: 0;
+  background:
+    linear-gradient(90deg, rgba(var(--dao-gold-rgb), 0.45), transparent 22px) top left / 28px 1px no-repeat,
+    linear-gradient(180deg, rgba(var(--dao-gold-rgb), 0.45), transparent 22px) top left / 1px 28px no-repeat,
+    linear-gradient(270deg, rgba(var(--primary-rgb), 0.38), transparent 22px) bottom right / 28px 1px no-repeat,
+    linear-gradient(0deg, rgba(var(--primary-rgb), 0.38), transparent 22px) bottom right / 1px 28px no-repeat;
+  opacity: 0.72;
+  transition: opacity 0.3s ease;
+}
+.dao-card > *,
+.vtcg-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.dao-card-interactive {
+  cursor: pointer;
+}
+.dao-card-interactive:hover {
+  transform: translateY(-4px);
+  border-color: var(--primary);
+  box-shadow: var(--card-shadow-hover);
+}
+.dao-card-interactive:hover::before,
+.vtcg-card-hover:hover::before {
+  opacity: 1;
+}
+
+.dao-card-gold {
+  border-color: rgba(var(--dao-gold-rgb), 0.48);
+  background:
+    radial-gradient(ellipse at 92% 8%, rgba(var(--dao-gold-rgb), 0.16), transparent 55%),
+    radial-gradient(ellipse at 8% 92%, rgba(var(--primary-rgb), 0.08), transparent 55%),
+    linear-gradient(145deg, rgba(255, 253, 248, 0.84), rgba(252, 245, 232, 0.68));
+}
+
+.btn-dao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.18rem;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  border: 1px solid transparent;
+  white-space: nowrap;
+  position: relative;
+}
+.btn-dao:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-gold, .btn-primary, .btn-jade {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 6px 18px -4px var(--theme-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+.btn-gold:hover, .btn-primary:hover, .btn-jade:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1.5px);
+  box-shadow:
+    0 10px 24px -4px var(--theme-glow),
+    0 0 12px rgba(var(--dao-gold-rgb), 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+.btn-crimson {
+  background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 6px 16px -4px rgba(220, 38, 38, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.btn-crimson:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  background: rgba(255, 253, 249, 0.85);
+  color: var(--text-main) !important;
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.btn-ghost:hover {
+  border-color: var(--primary);
+  color: var(--primary) !important;
+  background: var(--primary-light);
+  transform: translateY(-1px);
+}
+
+.dao-input, .dao-select, .dao-textarea {
+  width: 100%;
+  background: rgba(255, 254, 251, 0.9) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px;
+  padding: 0.65rem 0.95rem;
+  color: var(--text-main) !important;
+  font-family: inherit;
+  font-size: 0.92rem;
+  transition: all 0.22s ease;
+  outline: none;
+  box-shadow: inset 0 1px 2px rgba(28, 20, 14, 0.04);
+}
+.dao-input:focus, .dao-select:focus, .dao-textarea:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px var(--primary-light), 0 4px 12px rgba(var(--primary-rgb), 0.08);
+}
+
+.realm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.32rem 0.92rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid rgba(var(--dao-gold-rgb), 0.45);
+  background: linear-gradient(135deg, var(--primary-light) 0%, rgba(var(--dao-gold-rgb), 0.14) 100%);
+  color: var(--primary);
+  font-family: 'Lexend', sans-serif;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 2px 8px rgba(var(--primary-rgb), 0.08);
+}
+
+.stat-tile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.stat-tile-icon {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+.stat-tile-label {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.stat-tile-num {
+  font-family: 'Lexend', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.exp-bar-track {
+  width: 100%;
+  height: 8px;
+  background: rgba(0, 0, 0, 0.07);
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.exp-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary) 0%, var(--dao-gold) 52%, var(--primary-accent) 100%);
+  transition: width 0.6s ease;
+}
+
+.dao-track {
+  display: flex;
+  align-items: center;
+  padding: 0.7rem 0.25rem;
+  overflow-x: auto;
+}
+.dao-node {
+  flex-shrink: 0;
+  width: 31px;
+  height: 31px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(45deg);
+  background: var(--surface-solid);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-muted);
+  transition: all 0.25s ease;
+}
+.dao-node i { transform: rotate(-45deg); font-size: 0.8rem; }
+.dao-node-label { display: none; }
+.dao-node.reached {
+  background: linear-gradient(135deg, var(--primary-light), rgba(var(--dao-gold-rgb), 0.18));
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.dao-node.current {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+  border-color: var(--dao-gold);
+  color: #ffffff;
+  box-shadow: 0 0 16px var(--theme-glow), 0 0 0 3px rgba(var(--dao-gold-rgb), 0.22);
+}
+.dao-node.locked { opacity: 0.42; }
+.dao-connector { flex-shrink: 0; width: 20px; height: 2px; background: rgba(120, 113, 108, 0.2); }
+.dao-connector.reached { background: linear-gradient(90deg, var(--primary), var(--dao-gold)); }
+.dao-track-mini .dao-node { width: 22px; height: 22px; border-radius: 5px; }
+.dao-track-mini .dao-node i { font-size: 0.55rem; }
+.dao-track-mini .dao-connector { width: 8px; }
+
+.text-gold-gradient, .text-jade-gradient {
+  color: var(--primary) !important;
+  background: none !important;
+  -webkit-text-fill-color: var(--primary) !important;
+}
+
+.dao-main .text-white:not(.discord-frame-stage *):not(.dao-event-banner *):not(.keep-white),
+.dao-sidebar .text-white,
+.dao-modal .text-white:not(.rounded-full) { color: var(--text-main) !important; }
+.dao-main .text-slate-100:not(.discord-frame-stage *):not(.dao-event-banner *),
+.dao-main .text-slate-200:not(.discord-frame-stage *):not(.dao-event-banner *),
+.dao-main .text-slate-300:not(.discord-frame-stage *):not(.dao-event-banner *) { color: var(--text-main) !important; }
+.dao-main .text-slate-400:not(.discord-frame-stage *):not(.dao-event-banner *),
+.dao-main .text-slate-500:not(.discord-frame-stage *):not(.dao-event-banner *) { color: var(--text-muted) !important; }
+.dao-main .text-amber-200:not(.discord-frame-stage *):not(.dao-event-banner *),
+.dao-main .text-amber-300:not(.discord-frame-stage *):not(.dao-event-banner *),
+.dao-main .text-amber-400:not(.discord-frame-stage *):not(.dao-event-banner *) { color: var(--primary) !important; }
+.dao-main .text-emerald-300:not(.discord-frame-stage *),
+.dao-main .text-emerald-400:not(.discord-frame-stage *) { color: #059669 !important; }
+.dao-main .bg-slate-900,
+.dao-main .bg-slate-900\/50,
+.dao-main .bg-slate-900\/60,
+.dao-main .bg-slate-900\/70,
+.dao-main .bg-slate-900\/80,
+.dao-main .bg-slate-900\/90,
+.dao-main .bg-slate-950,
+.dao-main .bg-slate-950\/50,
+.dao-main .bg-slate-950\/60,
+.dao-main .bg-slate-950\/70,
+.dao-main .bg-slate-800 {
+  background-color: rgba(255, 255, 255, 0.75) !important;
+  border-color: var(--border) !important;
+}
+.dao-main .border-white\/5,
+.dao-main .border-white\/10,
+.dao-main .border-white\/15 {
+  border-color: rgba(227, 141, 141, 0.35) !important;
+}
+
+.dao-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(12, 12, 16, 0.58);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+.dao-modal-backdrop.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.dao-modal {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+  color: var(--text-main);
+}
+
+#combo-hub-modal .dao-modal {
+  max-width: min(864px, 95vw);
+}
+
+body.in-exam-room .app-layout {
+  display: none !important;
+}
+
+#dao-toast-container {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 10300;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-width: 360px;
+  width: calc(100% - 2.5rem);
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .dao-modal-backdrop { padding: 0.65rem; }
+  #dao-toast-container {
+    top: 0.75rem;
+    left: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+    max-width: none;
+  }
+}
+.dao-toast {
+  pointer-events: auto;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 14px;
+  padding: 0.85rem 1.1rem;
+  color: var(--text-main);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+/* =====================================================================
+   LINH KHUNG AVATAR CHUẨN DISCORD APNG × DIGITAL PAINTING (10 MẪU ĐỒNG BỘ)
+   - .dao-frame-ring (z-index: 14): Viền tròn chuyển sắc 3 tông ôm sát avatar (chuẩn gốc SingleFile)
+   - .dao-apng-frame (z-index: 16): Lớp APNG 60fps 288×288 recolor trực tiếp bảng màu PLTE (0 lag)
+   - .dao-vfx-canvas (z-index: 17): Lớp tia lôi điện / fallback digital-painting mềm không viền tối
+   ===================================================================== */
+.avatar-frame-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  isolation: isolate;
+  overflow: visible;
+}
+
+.avatar-frame-wrap > img:not(.dao-apng-frame),
+.avatar-frame-wrap > div:first-child {
+  position: relative;
+  z-index: 1;
+}
+
+.avatar-frame-wrap > img:not(.dao-apng-frame) {
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+}
+
+.dao-frame-ring {
+  position: absolute;
+  inset: -1.5px;
+  border-radius: 50%;
+  padding: clamp(2px, 3.2%, 3.5px);
+  background: var(--frame-rim-grad, linear-gradient(135deg, #fbbf24, #f97316, #b91c1c));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  box-shadow: 0 0 12px var(--frame-rim-glow, rgba(251, 191, 36, 0.44));
+  z-index: 14;
+  pointer-events: none;
+}
+
+.dao-apng-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 121%;
+  height: 121%;
+  max-width: none !important;
+  transform: translate(-50%, -50%);
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  object-fit: contain;
+  z-index: 16;
+  pointer-events: none;
+  user-select: none;
+}
+
+.dao-vfx-canvas {
+  position: absolute;
+  inset: -34%;
+  width: 168%;
+  height: 168%;
+  z-index: 17;
+  pointer-events: none;
+  display: block;
+}
+
+body.in-exam-room .dao-vfx-canvas,
+body.in-exam-room .dao-apng-frame,
+body.in-exam-room .dao-frame-ring {
+  display: none !important;
+}
+
+/* Viền chuyển sắc 3 tông & hào quang ấm áp chuẩn SingleFile cho cả 10 hệ Linh Khung */
+.frame-jade .avatar-frame-wrap, .avatar-frame-wrap.frame-jade {
+  --frame-rim-grad: linear-gradient(135deg, #fbbf24, #f97316, #b91c1c);
+  --frame-rim-glow: rgba(251, 191, 36, 0.45);
+}
+.frame-fire .avatar-frame-wrap, .avatar-frame-wrap.frame-fire {
+  --frame-rim-grad: linear-gradient(135deg, #fef08a, #f97316, #991b1b);
+  --frame-rim-glow: rgba(249, 115, 22, 0.48);
+}
+.frame-ice .avatar-frame-wrap, .avatar-frame-wrap.frame-ice {
+  --frame-rim-grad: linear-gradient(135deg, #ffffff, #38bdf8, #0369a1);
+  --frame-rim-glow: rgba(56, 189, 248, 0.46);
+}
+.frame-void .avatar-frame-wrap, .avatar-frame-wrap.frame-void {
+  --frame-rim-grad: linear-gradient(135deg, #fde68a, #c084fc, #581c87);
+  --frame-rim-glow: rgba(168, 85, 247, 0.48);
+}
+.frame-thunder .avatar-frame-wrap, .avatar-frame-wrap.frame-thunder {
+  --frame-rim-grad: linear-gradient(135deg, #fef08a, #38bdf8, #1d4ed8);
+  --frame-rim-glow: rgba(56, 189, 248, 0.52);
+}
+.frame-dragon .avatar-frame-wrap, .avatar-frame-wrap.frame-dragon {
+  --frame-rim-grad: linear-gradient(135deg, #fef9c3, #eab308, #b91c1c);
+  --frame-rim-glow: rgba(234, 179, 8, 0.54);
+}
+.frame-sakura .avatar-frame-wrap, .avatar-frame-wrap.frame-sakura {
+  --frame-rim-grad: linear-gradient(135deg, #fde68a, #fb7185, #be123c);
+  --frame-rim-glow: rgba(244, 63, 94, 0.44);
+}
+.frame-abyss .avatar-frame-wrap, .avatar-frame-wrap.frame-abyss {
+  --frame-rim-grad: linear-gradient(135deg, #fde68a, #2dd4bf, #581c87);
+  --frame-rim-glow: rgba(45, 212, 191, 0.46);
+}
+.frame-bloodmoon .avatar-frame-wrap, .avatar-frame-wrap.frame-bloodmoon {
+  --frame-rim-grad: linear-gradient(135deg, #fbbf24, #ef4444, #450a0a);
+  --frame-rim-glow: rgba(220, 38, 38, 0.55);
+}
+.frame-celestial .avatar-frame-wrap, .avatar-frame-wrap.frame-celestial {
+  --frame-rim-grad: linear-gradient(135deg, #ffffff, #fde047, #b45309);
+  --frame-rim-glow: rgba(250, 204, 21, 0.48);
+}
+
+.frame-fire .avatar-frame-wrap img, .avatar-frame-wrap.frame-fire img       { border-color: transparent !important; box-shadow: 0 0 14px rgba(249, 115, 22, 0.36); }
+.frame-jade .avatar-frame-wrap img, .avatar-frame-wrap.frame-jade img       { border-color: transparent !important; box-shadow: 0 0 14px rgba(251, 191, 36, 0.36); }
+.frame-ice .avatar-frame-wrap img, .avatar-frame-wrap.frame-ice img         { border-color: transparent !important; box-shadow: 0 0 14px rgba(56, 189, 248, 0.36); }
+.frame-void .avatar-frame-wrap img, .avatar-frame-wrap.frame-void img       { border-color: transparent !important; box-shadow: 0 0 16px rgba(168, 85, 247, 0.40); }
+.frame-thunder .avatar-frame-wrap img, .avatar-frame-wrap.frame-thunder img { border-color: transparent !important; box-shadow: 0 0 16px rgba(59, 130, 246, 0.44); }
+.frame-dragon .avatar-frame-wrap img, .avatar-frame-wrap.frame-dragon img   { border-color: transparent !important; box-shadow: 0 0 18px rgba(234, 179, 8, 0.44); }
+.frame-sakura .avatar-frame-wrap img, .avatar-frame-wrap.frame-sakura img   { border-color: transparent !important; box-shadow: 0 0 15px rgba(244, 63, 94, 0.36); }
+.frame-abyss .avatar-frame-wrap img, .avatar-frame-wrap.frame-abyss img     { border-color: transparent !important; box-shadow: 0 0 16px rgba(20, 184, 166, 0.40); }
+.frame-bloodmoon .avatar-frame-wrap img, .avatar-frame-wrap.frame-bloodmoon img { border-color: transparent !important; box-shadow: 0 0 18px rgba(220, 38, 38, 0.46); }
+.frame-celestial .avatar-frame-wrap img, .avatar-frame-wrap.frame-celestial img { border-color: transparent !important; box-shadow: 0 0 18px rgba(250, 204, 21, 0.42); }
+
+/* Bệ trưng bày Khung Avatar & Đạo Hiệu Động kiểu Discord Shop trong Vạn Tinh Các */
+.discord-frame-stage {
+  position: relative;
+  height: 146px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 50%, var(--stage-glow, rgba(255, 255, 255, 0.16)) 0%, transparent 68%),
+    linear-gradient(160deg, #12131c 0%, #08090f 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+  color: #f4f4f5;
+}
+.discord-frame-stage .stage-sub-label {
+  color: #a1a1aa !important;
+}
+.discord-frame-stage .avatar-frame-wrap {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .discord-frame-stage .avatar-frame-wrap {
+  transform: scale(1.06);
+}
+
+/* =====================================================================
+   8 HIỆU ỨNG CHỮ ĐẠO HIỆU ĐỘNG (ANIMATED USERNAME STYLES — ZERO LAG, SẮC NÉT)
+   ===================================================================== */
+@keyframes daoNameFlow {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+[class*="dao-name-fx-"] {
+  display: inline-block;
+  font-weight: 800 !important;
+  background-size: 240% 240% !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+  text-shadow: none !important;
+  animation: daoNameFlow 3.6s ease-in-out infinite;
+}
+
+.dao-name-fx-neon {
+  background-image: linear-gradient(90deg, #0ea5e9, #7dd3fc, #38bdf8, #22d3ee, #0ea5e9) !important;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.36));
+}
+.dao-name-fx-jade {
+  background-image: linear-gradient(90deg, #059669, #6ee7b7, #10b981, #fde047, #059669) !important;
+  filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.34));
+}
+.dao-name-fx-frost {
+  background-image: linear-gradient(90deg, #0284c7, #bae6fd, #38bdf8, #7dd3fc, #0284c7) !important;
+  filter: drop-shadow(0 0 6px rgba(125, 211, 252, 0.36));
+}
+.dao-name-fx-fire {
+  background-image: linear-gradient(90deg, #dc2626, #f97316, #facc15, #fb923c, #dc2626) !important;
+  filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.38));
+}
+.dao-name-fx-void {
+  background-image: linear-gradient(90deg, #9333ea, #e879f9, #c084fc, #a855f7, #9333ea) !important;
+  filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.38));
+}
+.dao-name-fx-blood {
+  background-image: linear-gradient(90deg, #b91c1c, #ef4444, #fbbf24, #dc2626, #b91c1c) !important;
+  filter: drop-shadow(0 0 6px rgba(220, 38, 38, 0.40));
+}
+.dao-name-fx-prism {
+  background-image: linear-gradient(90deg, #f43f5e, #f59e0b, #10b981, #38bdf8, #a855f7, #ec4899, #f43f5e) !important;
+  animation-duration: 3.0s;
+}
+.dao-name-fx-gold {
+  background-image: linear-gradient(90deg, #d97706, #fde047, #f59e0b, #fef08a, #d97706) !important;
+  filter: drop-shadow(0 0 7px rgba(234, 179, 8, 0.40));
+}
+
+/* =====================================================================
+   CHUÔNG THÔNG BÁO TOPBAR & BANNER SỰ KIỆN ĐỈNH TRANG
+   ===================================================================== */
+.dao-event-banner {
+  position: relative;
+  z-index: 44;
+  background: linear-gradient(90deg, #9a3412 0%, #ea580c 38%, #d97706 72%, #92400e 100%);
+  color: #ffffff;
+  padding: 0.42rem 2.4rem 0.42rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.dao-bell-wrap {
+  position: relative;
+  display: inline-flex;
+}
+.dao-bell-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-solid, #ffffff);
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+.dao-bell-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.dao-bell-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #ffffff;
+}
+.dao-bell-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: min(340px, 88vw);
+  max-height: 380px;
+  overflow-y: auto;
+  border-radius: 16px;
+  background: var(--surface-solid, #ffffff);
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+  z-index: 980;
+  padding: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .dao-bell-dropdown {
+    position: fixed;
+    top: calc(var(--topbar-h) + 6px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: 72dvh;
+  }
+}
+
+/* =====================================================================
+   BẢNG XẾP HẠNG THÍCH ỨNG SÁNG / TỐI (PHONG THẦN BẢNG & THIÊN KIÊU BẢNG)
+   ===================================================================== */
+.dao-rank-thead {
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--border);
+}
+.dao-rank-tbody > tr + tr {
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+}
+.dao-rank-row:hover {
+  background: rgba(var(--primary-rgb), 0.055);
+}
+.dao-rank-row.is-me {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.15) 0%, rgba(var(--primary-rgb), 0.07) 100%);
+}
+.dao-rank-score {
+  color: #059669;
+}
+.dao-rank-num {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+/* =====================================================================
+   ẢNH TRONG ĐỀ THI: KÍCH CỠ GỌN SẮC NÉT + NÚT PHÓNG TO & LIGHTBOX XEM ẢNH
+   ===================================================================== */
+.erv-passage-scroll img,
+.erv-q-card img,
+.tm-passage-box img {
+  max-width: min(100%, 540px) !important;
+  max-height: 310px !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain;
+  cursor: zoom-in;
+  image-rendering: -webkit-optimize-contrast;
+}
+.dao-zoomable-img-box {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: min(100%, 540px);
+  margin: 10px auto !important;
+  line-height: 0;
+}
+.dao-zoomable-img-box > img {
+  margin: 0 auto !important;
+  display: block;
+}
+.dao-zoomable-img-box.is-sized > img {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+}
+.dao-img-zoom-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 4;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 23, 42, 0.66);
+  color: #ffffff;
+  font-size: 8px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  opacity: 0.78;
+  transition: opacity 0.16s ease, transform 0.16s ease, background 0.16s ease;
+}
+.dao-zoomable-img-box:hover .dao-img-zoom-btn,
+.dao-img-zoom-btn:hover {
+  opacity: 1;
+}
+.dao-img-zoom-btn:hover {
+  background: rgba(185, 28, 28, 0.92);
+  transform: scale(1.06);
+}
+#dao-img-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10500;
+  background: rgba(5, 7, 13, 0.92);
+  backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  font-family: 'Be Vietnam Pro', sans-serif;
+}
+.dao-lb-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  background: rgba(15, 23, 42, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+  flex-shrink: 0;
+}
+.dao-lb-caption {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #e2e8f0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+.dao-lb-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.dao-lb-btn {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background 0.15s ease;
+}
+.dao-lb-btn:hover {
+  background: rgba(255, 255, 255, 0.20);
+}
+.dao-lb-btn.close-btn {
+  background: #dc2626;
+  border-color: #ef4444;
+}
+.dao-lb-btn.close-btn:hover {
+  background: #b91c1c;
+}
+.dao-lb-stage {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.dao-lb-img {
+  max-width: 92vw;
+  max-height: 82vh;
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+  transform-origin: center center;
+  transition: transform 0.16s ease;
+  user-select: none;
+}
+
+html.dao-dark .dao-rank-thead {
+  background: rgba(15, 23, 42, 0.92);
+  color: #fcd34d;
+  border-bottom-color: rgba(255, 255, 255, 0.09);
+}
+html.dao-dark .dao-rank-tbody > tr + tr {
+  border-top-color: rgba(255, 255, 255, 0.065);
+}
+html.dao-dark .dao-rank-row:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+html.dao-dark .dao-rank-row.is-me {
+  background: rgba(245, 158, 11, 0.16);
+}
+html.dao-dark .dao-rank-score {
+  color: #34d399;
+}
+html.dao-dark .dao-rank-num {
+  color: #94a3b8;
+}
+
+/* =====================================================================
+   HIỆU ỨNG ĐỘ KIẾP CỬU THIÊN LÔI PHẠT & DỊ TƯỢNG ĐỘT PHÁ CẢNH GIỚI
+   ===================================================================== */
+@keyframes daoTribShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  10% { transform: translate3d(-9px, 6px, 0); }
+  22% { transform: translate3d(9px, -7px, 0); }
+  36% { transform: translate3d(-7px, -4px, 0); }
+  50% { transform: translate3d(7px, 5px, 0); }
+  66% { transform: translate3d(-4px, 3px, 0); }
+  82% { transform: translate3d(3px, -2px, 0); }
+}
+@keyframes daoTribFlash {
+  0%   { opacity: 0; }
+  8%   { opacity: 0.92; }
+  20%  { opacity: 0.14; }
+  32%  { opacity: 0.76; }
+  46%  { opacity: 0.10; }
+  58%  { opacity: 0.52; }
+  100% { opacity: 0; }
+}
+@keyframes daoTribBolt {
+  0%   { opacity: 0; transform: scaleY(0.15); }
+  12%  { opacity: 1; transform: scaleY(1); }
+  36%  { opacity: 0.95; }
+  75%  { opacity: 0.45; }
+  100% { opacity: 0; transform: scaleY(1.05); }
+}
+@keyframes daoTribPillar {
+  0%   { opacity: 0; transform: translateX(-50%) scaleX(0.15); }
+  22%  { opacity: 0.95; transform: translateX(-50%) scaleX(1.18); }
+  60%  { opacity: 0.62; transform: translateX(-50%) scaleX(0.92); }
+  100% { opacity: 0.34; transform: translateX(-50%) scaleX(0.76); }
+}
+@keyframes daoTribShockwave {
+  0%   { transform: translate(-50%, -50%) scale(0.18); opacity: 0.95; }
+  100% { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+}
+@keyframes daoTribBaguaSpin {
+  0%   { transform: translate(-50%, -50%) rotate(0deg) scale(0.86); opacity: 0; }
+  18%  { opacity: 0.42; transform: translate(-50%, -50%) rotate(28deg) scale(1); }
+  100% { opacity: 0.34; transform: translate(-50%, -50%) rotate(360deg) scale(1); }
+}
+@keyframes daoTribSealPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 24px var(--trib-glow, rgba(250, 204, 21, 0.55)), inset 0 0 14px rgba(255, 255, 255, 0.25); }
+  50%      { transform: scale(1.07); box-shadow: 0 0 42px var(--trib-glow, rgba(250, 204, 21, 0.85)), inset 0 0 22px rgba(255, 255, 255, 0.4); }
+}
+@keyframes daoTribCardRise {
+  0%   { opacity: 0; transform: translateY(34px) scale(0.88); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes daoTribStageOut {
+  0%   { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.dao-trib-shake {
+  animation: daoTribShake 0.78s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+#dao-tribulation-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 10200;
+  --trib-accent: #facc15;
+  --trib-glow: rgba(250, 204, 21, 0.55);
+  background:
+    radial-gradient(circle at 50% 38%, var(--trib-glow) 0%, rgba(17, 12, 28, 0.86) 46%, rgba(5, 6, 12, 0.95) 85%);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow: hidden;
+  font-family: 'Be Vietnam Pro', sans-serif;
+}
+#dao-tribulation-stage.is-closing {
+  pointer-events: none;
+  animation: daoTribStageOut 0.32s ease forwards;
+}
+.dao-trib-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+.dao-trib-pillar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(240px, 52vw);
+  background: linear-gradient(90deg, transparent 0%, rgba(254, 240, 138, 0.18) 28%, rgba(255, 255, 255, 0.55) 50%, rgba(254, 240, 138, 0.18) 72%, transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+  animation: daoTribPillar 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.dao-trib-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 24%, #ffffff 0%, #fef08a 34%, transparent 74%);
+  pointer-events: none;
+  z-index: 4;
+  animation: daoTribFlash 1.35s ease-out forwards;
+}
+.dao-trib-bolt-svg {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 360px;
+  height: 66vh;
+  margin-left: -180px;
+  transform-origin: top center;
+  pointer-events: none;
+  z-index: 3;
+  animation: daoTribBolt 1.25s ease-out forwards;
+}
+.dao-trib-bolt-svg.bolt-side-l {
+  margin-left: -300px;
+  width: 260px;
+  height: 54vh;
+  animation-delay: 0.16s;
+}
+.dao-trib-bolt-svg.bolt-side-r {
+  margin-left: 40px;
+  width: 260px;
+  height: 56vh;
+  animation-delay: 0.30s;
+}
+.dao-trib-bagua {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(560px, 128vw);
+  height: min(560px, 128vw);
+  pointer-events: none;
+  z-index: 2;
+  animation: daoTribBaguaSpin 26s linear infinite;
+}
+.dao-trib-ring,
+.dao-trib-ring-2 {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  border: 3px solid var(--trib-accent, #fde047);
+  box-shadow: 0 0 32px var(--trib-glow, rgba(250, 204, 21, 0.65));
+  pointer-events: none;
+  z-index: 3;
+  animation: daoTribShockwave 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.dao-trib-ring-2 {
+  border-width: 2px;
+  animation-delay: 0.24s;
+  animation-duration: 1.75s;
+}
+.dao-trib-decree {
+  position: relative;
+  z-index: 6;
+  max-width: 460px;
+  width: 100%;
+  border-radius: 24px;
+  padding: 1.85rem 1.65rem 1.65rem;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.20) 0%, transparent 62%),
+    linear-gradient(165deg, rgba(24, 19, 34, 0.96) 0%, rgba(10, 9, 16, 0.98) 100%);
+  border: 2px solid rgba(250, 204, 21, 0.72);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.85),
+    0 0 48px var(--trib-glow, rgba(234, 179, 8, 0.34)),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  color: #fef9c3;
+  animation: daoTribCardRise 0.62s 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.dao-trib-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.14);
+  border: 1px solid rgba(250, 204, 21, 0.42);
+  color: #fde047;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.dao-trib-seal-wrap {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  margin: 0.9rem auto 0.75rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.26) 0%, rgba(234, 179, 8, 0.08) 72%);
+  border: 2px solid var(--trib-accent, #fde047);
+  color: #fef08a;
+  font-size: 34px;
+  animation: daoTribSealPulse 2.2s ease-in-out infinite;
+}
+.dao-trib-heading {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  font-size: 1.85rem;
+  line-height: 1.15;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0.25rem 0;
+  text-shadow: 0 2px 16px rgba(250, 204, 21, 0.45);
+}
+.dao-trib-step-flow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 0.4rem;
+  font-size: 0.78rem;
+  color: rgba(254, 243, 199, 0.78);
+}
+.dao-trib-old-pill {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.dao-trib-new-box {
+  margin: 0.9rem 0 0.75rem;
+  padding: 0.95rem 1rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.16) 0%, rgba(185, 28, 28, 0.18) 100%);
+  border: 1.5px solid rgba(253, 224, 71, 0.55);
+  box-shadow: inset 0 0 22px rgba(250, 204, 21, 0.14);
+}
+.dao-trib-realm-title {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  font-size: 1.68rem;
+  line-height: 1.2;
+  font-weight: 900;
+  background: linear-gradient(90deg, #fef9c3 0%, #facc15 35%, #fde047 65%, #fffbeb 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(250, 204, 21, 0.36));
+}
+.dao-trib-tier-sub {
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fcd34d;
+  letter-spacing: 0.04em;
+}
+.dao-trib-poem {
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: rgba(254, 249, 195, 0.86);
+  font-style: italic;
+  margin-bottom: 1.1rem;
+  padding: 0 0.35rem;
+}
+.dao-trib-accept-btn {
+  width: 100%;
+  padding: 0.82rem 1.2rem;
+  border-radius: 14px;
+  border: 1px solid #fef08a;
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 52%, #b91c1c 100%);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.88rem;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 10px 26px rgba(217, 119, 6, 0.42);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+.dao-trib-accept-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+/* =====================================================================
+   CHẾ ĐỘ TỐI (HUYỀN DẠ LƯU KIM — SƠN MÀI HẮC NGỌC & ÁNH KIM TU TIÊN)
+   ===================================================================== */
+html.dao-dark {
+  --dao-gold: #e0b254;
+  --dao-gold-rgb: 224, 178, 84;
+  --bg-color: #07070a;
+  --bg-body: #07070a;
+  --surface: rgba(16, 16, 22, 0.72);
+  --surface-solid: #131319;
+  --text-main: #f5f3ef;
+  --text-muted: #a6a39d;
+  --btn-bg: #1a1a22;
+  --card-shadow:
+    0 16px 40px -10px rgba(0, 0, 0, 0.62),
+    0 2px 10px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.075);
+  --card-shadow-hover:
+    0 20px 46px -10px rgba(var(--primary-rgb), 0.34),
+    0 0 22px -4px rgba(var(--dao-gold-rgb), 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+html.dao-dark,
+html.dao-dark body {
+  background-color: #07070a !important;
+  color: #f5f3ef !important;
+  background-image:
+    radial-gradient(ellipse 920px 620px at 52% 46%, rgba(var(--primary-rgb), 0.095), transparent 72%),
+    radial-gradient(ellipse 760px 520px at 12% 10%, rgba(var(--dao-gold-rgb), 0.065), transparent 68%),
+    radial-gradient(ellipse 680px 480px at 90% 88%, rgba(var(--primary-rgb), 0.07), transparent 68%) !important;
+}
+
+html.dao-dark.dao-no-bg-fx,
+html.dao-dark.dao-no-bg-fx body {
+  background-image: none !important;
+}
+
+html.dao-dark .dao-sidebar {
+  background: linear-gradient(180deg, rgba(13, 13, 18, 0.84) 0%, rgba(10, 10, 14, 0.88) 100%);
+  border-right-color: rgba(255, 255, 255, 0.085);
+  box-shadow: 6px 0 32px rgba(0, 0, 0, 0.5), inset -1px 0 0 rgba(var(--dao-gold-rgb), 0.10);
+}
+html.dao-dark .dao-topbar {
+  background: linear-gradient(90deg, rgba(13, 13, 18, 0.84) 0%, rgba(16, 16, 22, 0.88) 50%, rgba(13, 13, 18, 0.84) 100%);
+  border-bottom-color: rgba(255, 255, 255, 0.085);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4), inset 0 -1px 0 rgba(var(--dao-gold-rgb), 0.10);
+}
+html.dao-dark .dao-card,
+html.dao-dark .bento-card,
+html.dao-dark .vtcg-card {
+  background:
+    radial-gradient(circle at 92% 92%, rgba(var(--primary-rgb), 0.12), transparent 60%),
+    radial-gradient(circle at 8% 8%, rgba(var(--dao-gold-rgb), 0.06), transparent 52%),
+    rgba(17, 17, 23, 0.86);
+  border-color: rgba(255, 255, 255, 0.095);
+  color: var(--text-main);
+}
+html.dao-dark .vtcg-card-hover:hover,
+html.dao-dark .dao-card-interactive:hover {
+  border-color: var(--primary);
+  background:
+    radial-gradient(circle at 88% 90%, rgba(var(--primary-rgb), 0.20), transparent 62%),
+    radial-gradient(circle at 12% 10%, rgba(var(--dao-gold-rgb), 0.09), transparent 55%),
+    rgba(21, 21, 28, 0.84);
+  box-shadow: var(--card-shadow-hover);
+}
+html.dao-dark .dao-card-gold {
+  background:
+    radial-gradient(circle at 90% 10%, rgba(var(--dao-gold-rgb), 0.16), transparent 58%),
+    radial-gradient(circle at 10% 90%, rgba(var(--primary-rgb), 0.14), transparent 58%),
+    rgba(18, 18, 24, 0.78);
+  border-color: rgba(var(--dao-gold-rgb), 0.36);
+}
+html.dao-dark .dao-modal {
+  background:
+    radial-gradient(circle at 95% 5%, rgba(var(--dao-gold-rgb), 0.10), transparent 48%),
+    #131319;
+  border-color: rgba(var(--primary-rgb), 0.40);
+  color: var(--text-main);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+html.dao-dark .btn-ghost {
+  background: #1c1c22;
+  color: #e4e4e7 !important;
+  border-color: rgba(255, 255, 255, 0.10);
+}
+html.dao-dark .btn-ghost:hover {
+  background: rgba(var(--primary-rgb), 0.16);
+  border-color: var(--primary);
+  color: var(--primary-accent) !important;
+}
+html.dao-dark .dao-input,
+html.dao-dark .dao-select,
+html.dao-dark .dao-textarea {
+  background: #18181d !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+  color: #f4f4f5 !important;
+}
+html.dao-dark .stat-tile {
+  background: #1a1a20;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+html.dao-dark .dao-toast {
+  background: #18181d;
+  color: #f4f4f5;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+html.dao-dark .dao-main .bg-white,
+html.dao-dark .dao-main .bg-white\/70,
+html.dao-dark .dao-main .bg-white\/75,
+html.dao-dark .dao-main .bg-white\/80,
+html.dao-dark .dao-main .bg-white\/85,
+html.dao-dark .dao-main .bg-white\/90,
+html.dao-dark .dao-sidebar .bg-white,
+html.dao-dark .dao-sidebar .bg-white\/80,
+html.dao-dark .dao-topbar .bg-white,
+html.dao-dark .dao-modal .bg-white,
+html.dao-dark .dao-modal .bg-white\/75,
+html.dao-dark .dao-modal .bg-white\/80,
+html.dao-dark .dao-modal .bg-white\/85,
+html.dao-dark .dao-modal .bg-white\/90,
+html.dao-dark .dao-modal .bg-gray-50,
+html.dao-dark .dao-modal .bg-slate-50,
+html.dao-dark .dao-main .bg-gray-50,
+html.dao-dark .dao-main .bg-slate-50 {
+  background-color: #191920 !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+html.dao-dark .dao-modal .bg-gray-100,
+html.dao-dark .dao-modal .bg-slate-100,
+html.dao-dark .dao-main .bg-gray-100,
+html.dao-dark .dao-main .bg-slate-100 {
+  background-color: #22222b !important;
+  color: #d4d4d8 !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+html.dao-dark .dao-modal .bg-gray-200 {
+  background-color: #27272f !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+  color: #d4d4d8 !important;
+}
+html.dao-dark .combo-row-active {
+  background-color: rgba(var(--primary-rgb), 0.12) !important;
+}
+html.dao-dark .combo-row-done {
+  background-color: rgba(16, 185, 129, 0.08) !important;
+}
+html.dao-dark .combo-row-locked {
+  background-color: #16161b !important;
+}
+html.dao-dark .combo-rule-box {
+  background-color: rgba(var(--primary-rgb), 0.10) !important;
+  border-color: rgba(var(--primary-rgb), 0.28) !important;
+  color: #e4e4e7 !important;
+}
+html.dao-dark .dao-main .text-gray-800,
+html.dao-dark .dao-main .text-gray-700,
+html.dao-dark .dao-main .text-slate-800,
+html.dao-dark .dao-main .text-slate-700,
+html.dao-dark .dao-modal .text-gray-800,
+html.dao-dark .dao-modal .text-gray-700,
+html.dao-dark .dao-modal .text-slate-800,
+html.dao-dark .dao-modal .text-slate-700 {
+  color: #f4f4f5 !important;
+}
+html.dao-dark .dao-main .text-gray-600,
+html.dao-dark .dao-main .text-gray-500,
+html.dao-dark .dao-main .text-slate-600,
+html.dao-dark .dao-modal .text-gray-600,
+html.dao-dark .dao-modal .text-gray-500,
+html.dao-dark .dao-modal .text-slate-600,
+html.dao-dark .dao-modal .text-slate-500 {
+  color: #b4b4bc !important;
+}
+html.dao-dark .dao-main .border-gray-100,
+html.dao-dark .dao-main .border-gray-200,
+html.dao-dark .dao-main .border-slate-200,
+html.dao-dark .dao-modal .border-gray-100,
+html.dao-dark .dao-modal .border-gray-200,
+html.dao-dark .dao-modal .border-slate-200,
+html.dao-dark .dao-modal .divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+/* =====================================================================
+   KHỐI CHÂN GIẢI, NGỮ LIỆU, PHƯƠNG ÁN & ĐÁP ÁN ĐỐI CHIẾU RÕ NÉT (SÁNG & TỐI)
+   ===================================================================== */
+.dao-solution-box {
+  padding: 1rem 1.15rem;
+  border-radius: 14px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-left: 4px solid #f59e0b;
+  color: #1e293b;
+  line-height: 1.72;
+}
+.dao-solution-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #b45309;
+  margin-bottom: 0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.dao-solution-body {
+  font-size: 0.94rem;
+  color: #1e293b;
+  line-height: 1.75;
+}
+
+.dao-passage-box {
+  padding: 1rem 1.15rem;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #1e293b;
+  line-height: 1.7;
+}
+.dao-passage-title {
+  font-weight: 800;
+  color: #1d4ed8;
+  margin-bottom: 0.5rem;
+}
+
+.dao-ans-wrong {
+  padding: 0.75rem 0.95rem;
+  border-radius: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+.dao-ans-wrong .dao-ans-label { color: #b91c1c; font-weight: 700; display: block; margin-bottom: 2px; }
+
+.dao-ans-right {
+  padding: 0.75rem 0.95rem;
+  border-radius: 12px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+.dao-ans-right .dao-ans-label { color: #047857; font-weight: 700; display: block; margin-bottom: 2px; }
+
+.dao-review-stem {
+  color: var(--text-main);
+  line-height: 1.7;
+}
+.dao-review-opt {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #1e293b;
+}
+.dao-review-opt.is-right {
+  background: #ecfdf5;
+  border-color: #34d399;
+  color: #064e3b;
+}
+.dao-review-opt.is-wrong {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #7f1d1d;
+}
+.dao-review-opt .opt-tag-right { color: #047857; }
+.dao-review-opt .opt-tag-missed { color: #b45309; }
+.dao-review-opt .opt-tag-wrong { color: #dc2626; }
+
+.dao-review-tf-wrap {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow-x: auto;
+  background: #ffffff;
+}
+.dao-review-tf-head {
+  background: #f1f5f9;
+  color: #334155;
+}
+.dao-review-tf-row {
+  border-top: 1px solid #e2e8f0;
+  color: #1e293b;
+}
+.dao-review-chip-bank {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+.dao-review-chip {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #1e293b;
+}
+.dao-blank-pill {
+  background: #fef3c7;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+}
+.dao-missing-img-box {
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  border: 1.5px dashed #f59e0b;
+  background: #fffbeb;
+  color: #b45309;
+  text-align: center;
+}
+
+/* Chế độ Tối cho toàn bộ Chân Giải, Ngữ Liệu, Phương án Review & Bảng dữ liệu */
+html.dao-dark .dao-solution-box,
+#exam-room-overlay.er-dark .dao-solution-box {
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.11) 0%, rgba(22, 21, 29, 0.98) 100%) !important;
+  border-color: rgba(245, 158, 11, 0.36) !important;
+  border-left-color: #f59e0b !important;
+  color: #f5f3ef !important;
+}
+html.dao-dark .dao-solution-title,
+#exam-room-overlay.er-dark .dao-solution-title {
+  color: #fbbf24 !important;
+}
+html.dao-dark .dao-solution-body,
+html.dao-dark .dao-solution-body *,
+#exam-room-overlay.er-dark .dao-solution-body {
+  color: #f5f3ef !important;
+}
+html.dao-dark .dao-solution-body strong,
+#exam-room-overlay.er-dark .dao-solution-body strong {
+  color: #fde68a !important;
+}
+
+html.dao-dark .dao-passage-box,
+html.dao-dark .tm-passage-box,
+html.dao-dark [id^="rv-passage-"] {
+  background: #151720 !important;
+  border-color: rgba(96, 165, 250, 0.30) !important;
+  color: #f1f5f9 !important;
+}
+html.dao-dark .dao-passage-title,
+html.dao-dark .tm-passage-box .text-blue-800,
+html.dao-dark [id^="rv-passage-"] .text-blue-800 {
+  color: #93c5fd !important;
+}
+
+html.dao-dark .dao-ans-wrong {
+  background: rgba(239, 68, 68, 0.12) !important;
+  border-color: rgba(248, 113, 113, 0.34) !important;
+  color: #fee2e2 !important;
+}
+html.dao-dark .dao-ans-wrong .dao-ans-label { color: #fca5a5 !important; }
+
+html.dao-dark .dao-ans-right {
+  background: rgba(16, 185, 129, 0.12) !important;
+  border-color: rgba(52, 211, 153, 0.34) !important;
+  color: #d1fae5 !important;
+}
+html.dao-dark .dao-ans-right .dao-ans-label { color: #6ee7b7 !important; }
+
+html.dao-dark .dao-review-stem { color: #f5f3ef !important; }
+html.dao-dark .dao-review-opt {
+  background: #181820 !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+  color: #e4e4e7 !important;
+}
+html.dao-dark .dao-review-opt.is-right {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(52, 211, 153, 0.50) !important;
+  color: #ecfdf5 !important;
+}
+html.dao-dark .dao-review-opt.is-wrong {
+  background: rgba(239, 68, 68, 0.15) !important;
+  border-color: rgba(248, 113, 113, 0.46) !important;
+  color: #fef2f2 !important;
+}
+html.dao-dark .dao-review-opt .opt-tag-right { color: #6ee7b7 !important; }
+html.dao-dark .dao-review-opt .opt-tag-missed { color: #fcd34d !important; }
+html.dao-dark .dao-review-opt .opt-tag-wrong { color: #fca5a5 !important; }
+
+html.dao-dark .dao-review-tf-wrap {
+  background: #16161e !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+}
+html.dao-dark .dao-review-tf-head {
+  background: #20202b !important;
+  color: #e4e4e7 !important;
+}
+html.dao-dark .dao-review-tf-row {
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+  color: #f4f4f5 !important;
+}
+html.dao-dark .dao-review-chip-bank {
+  background: #16161e !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+html.dao-dark .dao-review-chip {
+  background: #22222e !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #f4f4f5 !important;
+}
+html.dao-dark .dao-blank-pill {
+  background: rgba(245, 158, 11, 0.18) !important;
+  border-color: rgba(251, 191, 36, 0.45) !important;
+  color: #fde68a !important;
+}
+html.dao-dark .dao-missing-img-box,
+#exam-room-overlay.er-dark .dao-missing-img-box {
+  background: rgba(245, 158, 11, 0.10) !important;
+  border-color: rgba(251, 191, 36, 0.40) !important;
+  color: #fde68a !important;
+}
+html.dao-dark .dao-missing-img-box code,
+#exam-room-overlay.er-dark .dao-missing-img-box code {
+  background: #1c1c24 !important;
+  color: #fbbf24 !important;
+}
+
+/* Bảng khoa học trong chế độ Tối (Trang chủ, Tâm Ma, Xem lại & Phòng Thi) */
+html.dao-dark .passage-table-wrap,
+#exam-room-overlay.er-dark .passage-table-wrap {
+  background: #15161e !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+html.dao-dark .passage-table-wrap table,
+html.dao-dark .tm-passage-box table,
+html.dao-dark [id^="rv-passage-"] table,
+#exam-room-overlay.er-dark .passage-table-wrap table,
+#exam-room-overlay.er-dark .er-passage-body table,
+#exam-room-overlay.er-dark .er-q-content-wrap table:not(.er-tf-table) {
+  background: #15161e !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+html.dao-dark .passage-table-wrap th,
+html.dao-dark .passage-table-wrap td,
+html.dao-dark .tm-passage-box th,
+html.dao-dark .tm-passage-box td,
+html.dao-dark [id^="rv-passage-"] th,
+html.dao-dark [id^="rv-passage-"] td,
+#exam-room-overlay.er-dark .passage-table-wrap th,
+#exam-room-overlay.er-dark .passage-table-wrap td,
+#exam-room-overlay.er-dark .er-passage-body th,
+#exam-room-overlay.er-dark .er-passage-body td,
+#exam-room-overlay.er-dark .er-q-content-wrap table:not(.er-tf-table) th,
+#exam-room-overlay.er-dark .er-q-content-wrap table:not(.er-tf-table) td {
+  border-color: rgba(255, 255, 255, 0.13) !important;
+  color: #f4f4f5 !important;
+}
+html.dao-dark .passage-table-wrap thead th,
+html.dao-dark .tm-passage-box thead th,
+html.dao-dark [id^="rv-passage-"] thead th,
+#exam-room-overlay.er-dark .passage-table-wrap thead th,
+#exam-room-overlay.er-dark .er-passage-body thead th,
+#exam-room-overlay.er-dark .er-q-content-wrap table:not(.er-tf-table) thead th {
+  background: #20222e !important;
+  color: #fde68a !important;
+  border-bottom-color: rgba(255, 255, 255, 0.22) !important;
+}
+html.dao-dark .passage-table-wrap tbody tr:nth-child(even),
+html.dao-dark .tm-passage-box tbody tr:nth-child(even),
+html.dao-dark [id^="rv-passage-"] tbody tr:nth-child(even),
+#exam-room-overlay.er-dark .passage-table-wrap tbody tr:nth-child(even),
+#exam-room-overlay.er-dark .er-passage-body tbody tr:nth-child(even),
+#exam-room-overlay.er-dark .er-q-content-wrap table:not(.er-tf-table) tbody tr:nth-child(even) {
+  background: #1a1b25 !important;
+}
+
+html.dao-dark .dao-main .bg-slate-900,
+html.dao-dark .dao-main .bg-slate-900\/50,
+html.dao-dark .dao-main .bg-slate-900\/60,
+html.dao-dark .dao-main .bg-slate-900\/70,
+html.dao-dark .dao-main .bg-slate-900\/80,
+html.dao-dark .dao-main .bg-slate-900\/90,
+html.dao-dark .dao-main .bg-slate-950,
+html.dao-dark .dao-main .bg-slate-950\/50,
+html.dao-dark .dao-main .bg-slate-950\/60,
+html.dao-dark .dao-main .bg-slate-950\/70,
+html.dao-dark .dao-main .bg-slate-800 {
+  background-color: #181822 !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+}
+html.dao-dark .dao-main .border-white\/5,
+html.dao-dark .dao-main .border-white\/10,
+html.dao-dark .dao-main .border-white\/15 {
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+html.dao-dark .dao-main .text-amber-600,
+html.dao-dark .dao-main .text-amber-700,
+html.dao-dark .dao-main .text-amber-800,
+html.dao-dark .dao-modal .text-amber-700,
+html.dao-dark .dao-modal .text-amber-800 { color: #fbbf24 !important; }
+html.dao-dark .dao-main .text-cyan-600,
+html.dao-dark .dao-main .text-cyan-700,
+html.dao-dark .dao-modal .text-cyan-700,
+html.dao-dark .dao-modal .text-cyan-600 { color: #38bdf8 !important; }
+html.dao-dark .dao-main .text-emerald-600,
+html.dao-dark .dao-main .text-emerald-700,
+html.dao-dark .dao-modal .text-emerald-700 { color: #34d399 !important; }
+html.dao-dark .dao-main .text-sky-600 { color: #38bdf8 !important; }
+html.dao-dark .dao-main .text-purple-600 { color: #c084fc !important; }
+html.dao-dark .dao-main .text-red-600 { color: #f87171 !important; }
+html.dao-dark .dao-main .text-blue-700 { color: #60a5fa !important; }
+
+/* =====================================================================
+   PHÒNG XEM LẠI BÀI LÀM & CHÂN GIẢI TOÀN MÀN HÌNH (CHUẨN PHÒNG THI)
+   ===================================================================== */
+#dao-exam-review-room {
+  --erv-font-size: 16px;
+  position: fixed;
+  inset: 0;
+  z-index: 10040;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  overflow: clip;
+  background: #f4f6f8;
+  color: #1e293b;
+  font-family: 'Be Vietnam Pro', -apple-system, sans-serif;
+}
+#dao-exam-review-room .hidden:not([class*="sm:"]):not([class*="md:"]):not([class*="lg:"]):not([class*="xl:"]) {
+  display: none !important;
+}
+@media (max-width: 639px) {
+  #dao-exam-review-room .hidden[class*="sm:"] { display: none !important; }
+}
+@media (max-width: 767px) {
+  #dao-exam-review-room .hidden[class*="md:"]:not([class*="sm:"]) { display: none !important; }
+}
+@media (max-width: 1023px) {
+  #dao-exam-review-room .hidden[class*="lg:"]:not([class*="sm:"]):not([class*="md:"]) { display: none !important; }
+}
+
+#dao-exam-review-room .erv-topbar {
+  height: 54px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
+  z-index: 30;
+}
+
+#dao-exam-review-room .erv-workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  overflow: clip;
+  position: relative;
+}
+
+#dao-exam-review-room .erv-center {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: row;
+  overflow: hidden;
+  overflow: clip;
+  --erv-passage-w: 60%;
+}
+
+#dao-exam-review-room .erv-passage-pane {
+  width: var(--erv-passage-w);
+  min-width: 24%;
+  max-width: 80%;
+  height: 100%;
+  background: #ffffff;
+  border-right: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+#dao-exam-review-room .erv-passage-head {
+  padding: 11px 18px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  font-weight: 800;
+  font-size: 13.5px;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+#dao-exam-review-room .erv-passage-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+  font-size: var(--erv-font-size);
+  line-height: 1.72;
+  overscroll-behavior: contain;
+  word-wrap: break-word;
+}
+#dao-exam-review-room .erv-passage-scroll p { margin-bottom: 11px; }
+#dao-exam-review-room .erv-passage-scroll img { max-width: 100%; height: auto; border-radius: 8px; margin: 12px auto; display: block; border: 1px solid rgba(148,163,184,0.3); }
+
+#dao-exam-review-room .erv-resizer {
+  width: 6px;
+  background: #e2e8f0;
+  cursor: col-resize;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+#dao-exam-review-room .erv-resizer:hover { background: var(--primary); }
+#dao-exam-review-room .erv-resizer::after {
+  content: '';
+  width: 2px;
+  height: 34px;
+  border-radius: 2px;
+  background: rgba(148, 163, 184, 0.7);
+}
+
+#dao-exam-review-room .erv-main-col {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#dao-exam-review-room .erv-questions-pane {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 20px;
+  overscroll-behavior: contain;
+}
+
+#dao-exam-review-room .erv-footer {
+  height: 62px;
+  padding: 0 20px;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+#dao-exam-review-room .erv-nav-btn {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: #1c3664;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+#dao-exam-review-room .erv-nav-btn:hover:not(:disabled) {
+  background: #2b4c8c;
+}
+#dao-exam-review-room .erv-nav-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+#dao-exam-review-room .erv-ctq-input {
+  display: inline-block;
+  min-width: 112px;
+  padding: 3px 10px;
+  margin: 0 5px;
+  border-radius: 6px 6px 0 0;
+  border: none;
+  border-bottom: 2px solid #1890ff;
+  background: #f0f7ff;
+  color: #1e293b;
+  font-weight: 800;
+  text-align: center;
+  font-size: var(--erv-font-size);
+}
+#dao-exam-review-room .erv-ctq-input.inp-right {
+  background: rgba(22, 163, 74, 0.14);
+  border-bottom-color: #16a34a;
+  color: #15803d;
+}
+#dao-exam-review-room .erv-ctq-input.inp-wrong {
+  background: rgba(220, 38, 38, 0.14);
+  border-bottom-color: #dc2626;
+  color: #b91c1c;
+}
+#dao-exam-review-room .erv-ctq-input.inp-skip {
+  background: rgba(148, 163, 184, 0.15);
+  border-bottom: 2px dashed #94a3b8;
+  color: #64748b;
+}
+
+#dao-exam-review-room .erv-q-card {
+  max-width: 980px;
+  margin: 0 auto 20px;
+  padding: 20px 22px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  font-size: var(--erv-font-size);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+#dao-exam-review-room .erv-q-card.flash-focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 2px rgba(var(--primary-rgb), 0.35), 0 12px 28px rgba(0, 0, 0, 0.25) !important;
+}
+
+#dao-exam-review-room .erv-q-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Dạng Đúng / Sai kiểu nút pill Đúng - Sai giống ảnh mẫu */
+#dao-exam-review-room .erv-tf-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 11px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  margin-top: 10px;
+}
+#dao-exam-review-room .erv-tf-item.tf-row-right {
+  border-color: rgba(22, 163, 74, 0.45);
+  background: rgba(22, 163, 74, 0.05);
+}
+#dao-exam-review-room .erv-tf-item.tf-row-wrong {
+  border-color: rgba(220, 38, 38, 0.45);
+  background: rgba(220, 38, 38, 0.05);
+}
+#dao-exam-review-room .erv-tf-pill {
+  min-width: 56px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #64748b;
+}
+#dao-exam-review-room .erv-tf-pill.pill-true-ans {
+  background: #16a34a !important;
+  border-color: #22c55e !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 10px rgba(22, 163, 74, 0.28);
+}
+#dao-exam-review-room .erv-tf-pill.pill-user-wrong {
+  background: #dc2626 !important;
+  border-color: #ef4444 !important;
+  color: #ffffff !important;
+}
+
+/* Dạng MCQ & Multi-select trong phòng xem lại */
+#dao-exam-review-room .erv-opt-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 46px;
+  padding: 11px 15px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  margin-top: 9px;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+#dao-exam-review-room .erv-opt-row.opt-right {
+  border-color: #22c55e;
+  background: rgba(22, 163, 74, 0.10);
+}
+#dao-exam-review-room .erv-opt-row.opt-wrong {
+  border-color: #ef4444;
+  background: rgba(220, 38, 38, 0.10);
+}
+#dao-exam-review-room .erv-opt-ind {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+#dao-exam-review-room .erv-opt-ind.sq { border-radius: 5px; }
+#dao-exam-review-room .erv-opt-row.opt-right .erv-opt-ind {
+  border-color: #16a34a;
+  background: #16a34a;
+  color: #ffffff;
+}
+#dao-exam-review-room .erv-opt-row.opt-wrong .erv-opt-ind {
+  border-color: #dc2626;
+  background: #dc2626;
+  color: #ffffff;
+}
+
+/* Kéo thả inline & Danh sách lựa chọn kéo thả (giống ảnh mẫu 4, tự xuống dòng trên mobile) */
+#dao-exam-review-room .erv-dd-slot {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+  padding: 3px 10px;
+  margin: 3px 3px;
+  border-radius: 7px;
+  font-size: 0.9em;
+  font-weight: 800;
+  line-height: 1.45;
+  vertical-align: middle;
+  white-space: normal;
+  word-break: break-word;
+}
+#dao-exam-review-room .erv-dd-slot.dd-right {
+  background: rgba(22, 163, 74, 0.16);
+  border: 1px solid rgba(34, 197, 94, 0.55);
+  color: #15803d;
+}
+#dao-exam-review-room .erv-dd-slot.dd-wrong {
+  background: rgba(220, 38, 38, 0.14);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  color: #b91c1c;
+}
+#dao-exam-review-room .erv-dd-slot.dd-skip {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px dashed rgba(245, 158, 11, 0.60);
+  color: #b45309;
+}
+#dao-exam-review-room .erv-dd-bank {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+}
+#dao-exam-review-room .erv-dd-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  max-width: 100%;
+  padding: 5px 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+  white-space: normal;
+  word-break: break-word;
+}
+
+/* Nhãn độ khó, dải trạng thái Đúng/Sai/Bỏ qua & Hộp Lời giải chi tiết đóng/mở */
+#dao-exam-review-room .erv-diff-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+#dao-exam-review-room .erv-status-bar {
+  margin-top: 8px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 800;
+}
+#dao-exam-review-room .erv-status-bar.st-right {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+#dao-exam-review-room .erv-status-bar.st-wrong {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+#dao-exam-review-room .erv-status-bar.st-skip {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+#dao-exam-review-room .erv-sol-card {
+  margin-top: 10px;
+  border-radius: 11px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  overflow: hidden;
+}
+#dao-exam-review-room .erv-sol-toggle {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 16px;
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #b45309;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#dao-exam-review-room .erv-sol-toggle:hover {
+  background: rgba(245, 158, 11, 0.08);
+}
+#dao-exam-review-room .erv-sol-body {
+  padding: 14px 16px 16px;
+  border-top: 1px solid rgba(245, 158, 11, 0.30);
+  font-size: var(--erv-font-size, 15px);
+  line-height: 1.76;
+  color: #1e293b;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  overflow-x: auto;
+}
+
+/* Cột Bản Đồ Câu Hỏi bên phải trong chế độ Xem Lại */
+#dao-exam-review-room .erv-drawer-backdrop {
+  display: none;
+  position: fixed;
+  inset: 54px 0 0 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 38;
+}
+#dao-exam-review-room .erv-drawer-backdrop.open {
+  display: block;
+}
+#dao-exam-review-room .erv-sider {
+  width: 336px;
+  max-width: 92vw;
+  flex-shrink: 0;
+  height: 100%;
+  background: #ffffff;
+  border-left: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  z-index: 40;
+}
+#dao-exam-review-room.has-passage .erv-sider {
+  position: fixed;
+  top: 54px;
+  right: 0;
+  bottom: 0;
+  height: calc(100dvh - 54px);
+  box-shadow: -10px 0 32px rgba(0, 0, 0, 0.35);
+  transform: translateX(105%);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#dao-exam-review-room.has-passage .erv-sider.drawer-open {
+  transform: translateX(0);
+}
+#dao-exam-review-room .erv-q-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+  gap: 9px;
+  justify-items: center;
+}
+#dao-exam-review-room .erv-sec-label {
+  grid-column: 1 / -1;
+  width: 100%;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.35);
+}
+#dao-exam-review-room .erv-sec-label:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+#dao-exam-review-room .erv-sec-label.sec-active {
+  color: var(--primary);
+}
+#dao-exam-review-room .erv-q-dot {
+  width: 34px;
+  height: 34px;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  margin: 0 auto;
+  flex-shrink: 0;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  border: 2px solid #e2e8f0;
+  background: #f8fafc;
+  color: #475569;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s, border-color 0.12s;
+}
+#dao-exam-review-room .erv-q-dot:hover { transform: translateY(-1px); border-color: var(--primary); }
+#dao-exam-review-room .erv-q-dot.dot-right { background: #16a34a; border-color: #16a34a; color: #ffffff; }
+#dao-exam-review-room .erv-q-dot.dot-wrong { background: #dc2626; border-color: #dc2626; color: #ffffff; }
+#dao-exam-review-room .erv-q-dot.dot-active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(var(--primary-rgb), 0.32);
+  font-weight: 800;
+}
+
+@media (max-width: 1023px) {
+  #dao-exam-review-room .erv-topbar {
+    height: auto;
+    min-height: 54px;
+    padding: 6px 10px;
+    gap: 8px;
+  }
+  #dao-exam-review-room .erv-title-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    white-space: normal;
+    line-height: 1.28;
+    font-size: 13px;
+  }
+  #dao-exam-review-room .erv-center {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  #dao-exam-review-room .erv-passage-pane {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    flex: 0 0 auto !important;
+    border-right: none;
+    border-bottom: 2px dashed rgba(148, 163, 184, 0.35);
+  }
+  #dao-exam-review-room .erv-passage-head {
+    position: sticky;
+    top: 0;
+    z-index: 18;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  #dao-exam-review-room .erv-passage-pane.erv-mob-collapsed .erv-passage-scroll {
+    display: none !important;
+  }
+  #dao-exam-review-room .erv-passage-scroll {
+    flex: none !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 14px 16px 20px;
+  }
+  #dao-exam-review-room .erv-resizer {
+    display: none !important;
+  }
+  #dao-exam-review-room .erv-main-col {
+    flex: 1 0 auto !important;
+    height: auto !important;
+    min-height: 0;
+    overflow: visible !important;
+    display: flex;
+    flex-direction: column;
+  }
+  #dao-exam-review-room .erv-questions-pane {
+    flex: 1 0 auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 14px 12px 32px;
+  }
+  #dao-exam-review-room .erv-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 28;
+    margin-top: auto;
+    height: auto;
+    min-height: 56px;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.14);
+  }
+  #dao-exam-review-room .erv-nav-btn {
+    height: 38px;
+    padding: 0 11px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  #dao-exam-review-room .erv-drawer-backdrop {
+    top: 0;
+    z-index: 48;
+  }
+  #dao-exam-review-room .erv-sider {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    height: 100dvh;
+    z-index: 50;
+    width: min(332px, 90vw);
+    transform: translateX(105%);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: -10px 0 32px rgba(0, 0, 0, 0.4);
+  }
+  #dao-exam-review-room .erv-sider.drawer-open { transform: translateX(0); }
+}
+
+@media (max-width: 640px) {
+  #dao-exam-review-room .erv-q-card {
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  #dao-exam-review-room .erv-sol-body {
+    padding: 12px 13px 14px;
+    line-height: 1.72;
+  }
+  #dao-exam-review-room .erv-tf-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 11px 12px;
+  }
+  #dao-exam-review-room .erv-tf-pills {
+    align-self: flex-end;
+  }
+  #dao-exam-review-room .erv-opt-row {
+    flex-wrap: wrap;
+    padding: 11px 12px;
+  }
+  #dao-exam-review-room .erv-opt-note {
+    width: 100%;
+    padding-left: 34px;
+    margin-top: 2px;
+  }
+}
+
+/* CHẾ ĐỘ TỐI CHO PHÒNG XEM LẠI BÀI LÀM (Y HỆT ẢNH MẪU 3, 4, 5 & TRANG CHỦ) */
+#dao-exam-review-room.erv-dark {
+  background: #0a0a0e;
+  color: #f4f4f5;
+}
+#dao-exam-review-room.erv-dark .erv-topbar,
+#dao-exam-review-room.erv-dark .erv-footer,
+#dao-exam-review-room.erv-dark .erv-sider {
+  background: #111116;
+  border-color: rgba(255, 255, 255, 0.09);
+  color: #f5f3ef;
+}
+#dao-exam-review-room.erv-dark .erv-nav-btn {
+  background: #1c1c24;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f5f3ef;
+}
+#dao-exam-review-room.erv-dark .erv-nav-btn:hover:not(:disabled) {
+  background: rgba(var(--primary-rgb), 0.18);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+#dao-exam-review-room.erv-dark .erv-ctq-input {
+  background: #1c1c25;
+  color: #fde68a;
+  border-bottom-color: var(--primary);
+}
+#dao-exam-review-room.erv-dark .erv-ctq-input.inp-right {
+  background: rgba(22, 163, 74, 0.22);
+  border-bottom-color: #22c55e;
+  color: #6ee7b7;
+}
+#dao-exam-review-room.erv-dark .erv-ctq-input.inp-wrong {
+  background: rgba(220, 38, 38, 0.22);
+  border-bottom-color: #ef4444;
+  color: #fca5a5;
+}
+#dao-exam-review-room.erv-dark .erv-ctq-input.inp-skip {
+  background: #1d1d26;
+  border-bottom-color: rgba(255, 255, 255, 0.28);
+  color: #a1a1aa;
+}
+#dao-exam-review-room.erv-dark .erv-sec-label {
+  color: #a6a39d;
+  border-top-color: rgba(255, 255, 255, 0.10);
+}
+#dao-exam-review-room.erv-dark .erv-sec-label.sec-active {
+  color: var(--dao-gold, #e0b254);
+}
+#dao-exam-review-room.erv-dark .erv-passage-pane {
+  background: #0e0e13;
+  border-color: rgba(255, 255, 255, 0.09);
+  color: #f1f5f9;
+}
+#dao-exam-review-room.erv-dark .erv-passage-head {
+  background: linear-gradient(90deg, rgba(var(--primary-rgb), 0.16), #14141c);
+  border-color: rgba(var(--primary-rgb), 0.28);
+  color: var(--dao-gold, #e0b254);
+}
+#dao-exam-review-room.erv-dark .erv-resizer { background: #1c1c26; }
+#dao-exam-review-room.erv-dark .erv-q-card {
+  background: #14141c;
+  border-color: rgba(255, 255, 255, 0.095);
+  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.65);
+  color: #f4f4f5;
+}
+#dao-exam-review-room.erv-dark .erv-q-num {
+  background: #22222e;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f4f4f5;
+}
+#dao-exam-review-room.erv-dark .erv-tf-item {
+  background: #191923;
+  border-color: rgba(255, 255, 255, 0.09);
+  color: #f4f4f5;
+}
+#dao-exam-review-room.erv-dark .erv-tf-item.tf-row-right {
+  border-color: rgba(34, 197, 94, 0.42);
+  background: rgba(22, 163, 74, 0.08);
+}
+#dao-exam-review-room.erv-dark .erv-tf-item.tf-row-wrong {
+  border-color: rgba(239, 68, 68, 0.42);
+  background: rgba(220, 38, 38, 0.08);
+}
+#dao-exam-review-room.erv-dark .erv-tf-pill {
+  background: #252532;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #a1a1aa;
+}
+#dao-exam-review-room.erv-dark .erv-opt-row {
+  background: #191923;
+  border-color: rgba(255, 255, 255, 0.095);
+  color: #f4f4f5;
+}
+#dao-exam-review-room.erv-dark .erv-opt-row.opt-right {
+  border-color: rgba(34, 197, 94, 0.55);
+  background: rgba(22, 163, 74, 0.15);
+  color: #ecfdf5;
+}
+#dao-exam-review-room.erv-dark .erv-opt-row.opt-wrong {
+  border-color: rgba(248, 113, 113, 0.52);
+  background: rgba(220, 38, 38, 0.15);
+  color: #fef2f2;
+}
+#dao-exam-review-room.erv-dark .erv-dd-slot.dd-right {
+  background: rgba(22, 163, 74, 0.22);
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #6ee7b7;
+}
+#dao-exam-review-room.erv-dark .erv-dd-slot.dd-wrong {
+  background: rgba(220, 38, 38, 0.22);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fca5a5;
+}
+#dao-exam-review-room.erv-dark .erv-dd-slot.dd-skip {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.50);
+  color: #fde68a;
+}
+#dao-exam-review-room.erv-dark .erv-dd-bank {
+  background: #181822;
+  border-color: rgba(255, 255, 255, 0.13);
+}
+#dao-exam-review-room.erv-dark .erv-dd-chip {
+  background: #232331;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #e4e4e7;
+}
+#dao-exam-review-room.erv-dark .erv-diff-pill {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fde68a;
+}
+#dao-exam-review-room.erv-dark .erv-status-bar.st-right {
+  background: #dcfce7;
+  color: #14532d;
+  border-color: #86efac;
+}
+#dao-exam-review-room.erv-dark .erv-status-bar.st-wrong {
+  background: rgba(220, 38, 38, 0.20);
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.45);
+}
+#dao-exam-review-room.erv-dark .erv-status-bar.st-skip {
+  background: transparent;
+  color: #e4e4e7;
+  border-color: transparent;
+  padding-left: 2px;
+}
+#dao-exam-review-room.erv-dark .erv-sol-card {
+  background: #211216;
+  border-color: rgba(220, 38, 38, 0.38);
+}
+#dao-exam-review-room.erv-dark .erv-sol-toggle {
+  color: #f87171;
+}
+#dao-exam-review-room.erv-dark .erv-sol-toggle:hover {
+  background: rgba(239, 68, 68, 0.08);
+}
+#dao-exam-review-room.erv-dark .erv-sol-body {
+  border-top-color: rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+}
+#dao-exam-review-room.erv-dark .erv-q-dot {
+  background: #22222d;
+  border-color: rgba(255, 255, 255, 0.13);
+  color: #d4d4d8;
+}
+#dao-exam-review-room.erv-dark .erv-q-dot.dot-right { background: #16a34a; border-color: #22c55e; color: #ffffff; }
+#dao-exam-review-room.erv-dark .erv-q-dot.dot-wrong { background: #dc2626; border-color: #ef4444; color: #ffffff; }
+#dao-exam-review-room.erv-dark .passage-table-wrap,
+#dao-exam-review-room.erv-dark .passage-table-wrap table {
+  background: #15161e !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+#dao-exam-review-room.erv-dark .passage-table-wrap th,
+#dao-exam-review-room.erv-dark .passage-table-wrap td {
+  border-color: rgba(255, 255, 255, 0.13) !important;
+  color: #f4f4f5 !important;
+}
+#dao-exam-review-room.erv-dark .passage-table-wrap thead th {
+  background: #20222e !important;
+  color: #fde68a !important;
+}
+
+/* =====================================================================
+   HIỆU ỨNG NỀN TOÀN MÀN HÌNH SIÊU MƯỢT (GPU BITMAP LAYER — ZERO LAG)
+   ===================================================================== */
+#dao-bg-fx {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  contain: strict;
+  transform: translateZ(0);
+}
+html.dao-no-bg-fx #dao-bg-fx,
+body.in-exam-room #dao-bg-fx {
+  display: none !important;
+}
+
+.fx-bitmap {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Sương linh khí tĩnh toàn màn hình (không dùng filter: blur động gây tốn GPU) */
+.dao-fx-sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(var(--primary-rgb), 0.075) 0%, rgba(var(--dao-gold-rgb), 0.04) 38%, transparent 70%),
+    radial-gradient(ellipse 62% 48% at 12% 15%, rgba(var(--dao-gold-rgb), 0.065), transparent 70%),
+    radial-gradient(ellipse 62% 48% at 88% 85%, rgba(var(--primary-rgb), 0.065), transparent 70%);
+}
+html.dao-dark .dao-fx-sky {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(var(--primary-rgb), 0.13) 0%, rgba(var(--dao-gold-rgb), 0.055) 36%, transparent 70%),
+    radial-gradient(ellipse 64% 50% at 10% 14%, rgba(var(--dao-gold-rgb), 0.08), transparent 70%),
+    radial-gradient(ellipse 64% 50% at 90% 86%, rgba(var(--primary-rgb), 0.10), transparent 70%);
+}
+
+/* Đại Trận Bát Quái Cửu Trọng — tỷ lệ 90% thanh thoát nhưng vẫn phủ trọn màn hình */
+.dao-array-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(108vmax, 1180px);
+  height: max(108vmax, 1180px);
+  margin-left: calc(max(108vmax, 1180px) * -0.5);
+  margin-top: calc(max(108vmax, 1180px) * -0.5);
+  opacity: 0.27;
+}
+html.dao-dark .dao-array-stage {
+  opacity: 0.38;
+}
+
+.dao-array-stage .fx-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.dao-array-stage .fx-l-outer {
+  animation: taiji-spin-cw 140s linear infinite;
+}
+.dao-array-stage .fx-l-mid {
+  inset: 11%;
+  animation: taiji-spin-ccw 92s linear infinite;
+}
+.dao-array-stage .fx-l-inner {
+  inset: 25%;
+  animation: taiji-spin-cw 58s linear infinite;
+}
+.dao-array-stage .fx-l-core {
+  inset: 36.5%;
+  animation: taiji-spin-ccw 34s linear infinite;
+}
+.fx-core-aura {
+  position: absolute;
+  inset: 38%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--dao-gold-rgb), 0.20) 0%, rgba(var(--primary-rgb), 0.12) 48%, transparent 72%);
+}
+
+/* Phụ trận Tứ Cực 4 góc màn hình (90% kích thước chuẩn) */
+.dao-fx-corner {
+  position: absolute;
+  width: min(35vmin, 340px);
+  height: min(35vmin, 340px);
+  opacity: 0.20;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+html.dao-dark .dao-fx-corner {
+  opacity: 0.29;
+}
+.dao-fx-corner.tl {
+  top: -10vmin;
+  left: -8vmin;
+  animation: taiji-spin-ccw 108s linear infinite;
+}
+.dao-fx-corner.tr {
+  top: -10vmin;
+  right: -8vmin;
+  animation: taiji-spin-cw 116s linear infinite;
+}
+.dao-fx-corner.bl {
+  bottom: -10vmin;
+  left: -8vmin;
+  animation: taiji-spin-cw 102s linear infinite;
+}
+.dao-fx-corner.br {
+  bottom: -10vmin;
+  right: -8vmin;
+  animation: taiji-spin-ccw 120s linear infinite;
+}
+
+@keyframes taiji-spin-cw {
+  from { transform: rotate3d(0, 0, 1, 0deg); }
+  to   { transform: rotate3d(0, 0, 1, 360deg); }
+}
+@keyframes taiji-spin-ccw {
+  from { transform: rotate3d(0, 0, 1, 360deg); }
+  to   { transform: rotate3d(0, 0, 1, 0deg); }
+}
+
+/* 4 Cổ Trùng khắc ấn gọn gàng ở 4 góc thoáng, dùng 1 chuyển động GPU nhẹ duy nhất */
+.dao-fx-gu-layer {
+  position: absolute;
+  inset: 0;
+}
+.dao-gu {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0.28;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+html.dao-dark .dao-gu {
+  opacity: 0.40;
+}
+.gu-name {
+  margin-top: -2px;
+  font-family: 'Noto Serif', 'Cormorant Garamond', serif;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: var(--text-muted);
+  opacity: 0.72;
+}
+html.dao-dark .gu-name {
+  color: var(--dao-gold);
+}
+
+.gu-float-0 { animation: gu-gentle-a ease-in-out infinite alternate; }
+.gu-float-1 { animation: gu-gentle-b ease-in-out infinite alternate; }
+
+@keyframes gu-gentle-a {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(18px, -16px, 0); }
+}
+@keyframes gu-gentle-b {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-18px, 16px, 0); }
+}
+
+.dao-fx-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, transparent 60%, rgba(28, 20, 14, 0.05) 100%);
+}
+html.dao-dark .dao-fx-vignette {
+  background: radial-gradient(circle at 50% 50%, transparent 54%, rgba(0, 0, 0, 0.44) 100%);
+}
+
+@media (max-width: 768px) {
+  .dao-array-stage {
+    width: max(116vmax, 780px);
+    height: max(116vmax, 780px);
+    margin-left: calc(max(116vmax, 780px) * -0.5);
+    margin-top: calc(max(116vmax, 780px) * -0.5);
+  }
+  .dao-gu {
+    display: none;
+  }
+}
+
+/* =====================================================================
+   WIDGET 1: TÙY CHỈNH GIAO DIỆN (GÓC DƯỚI BÊN TRÁI — 90% COMPACT)
+   ===================================================================== */
+body.in-exam-room #dao-theme-widget,
+body.in-exam-room #fang-yuan-widget,
+body.in-exam-room #fy-detail-modal,
+body.dao-sidebar-open #dao-theme-widget,
+body.dao-sidebar-open #fang-yuan-widget {
+  display: none !important;
+}
+
+#dao-theme-widget {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 940;
+  font-family: 'Be Vietnam Pro', sans-serif;
+}
+
+.dao-theme-fab {
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: var(--primary);
+  color: #ffffff !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px var(--theme-glow), 0 2px 6px rgba(0, 0, 0, 0.16);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+.dao-theme-fab:hover {
+  transform: scale(1.07);
+  filter: brightness(1.08);
+}
+
+.dao-theme-panel {
+  position: absolute;
+  left: 0;
+  bottom: 47px;
+  width: 217px;
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.30);
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  color: var(--text-main);
+}
+html.dao-dark .dao-theme-panel {
+  background: #16161b;
+  border-color: rgba(255, 255, 255, 0.10);
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.72);
+}
+.dao-theme-panel.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.dao-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+.dao-swatch-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff !important;
+  font-size: 10px;
+  position: relative;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.dao-swatch-btn:hover {
+  transform: scale(1.1);
+}
+.dao-swatch-btn.active {
+  box-shadow: 0 0 0 2px var(--surface-solid), 0 0 0 3.5px var(--primary);
+  transform: scale(1.06);
+}
+.dao-swatch-custom {
+  background: conic-gradient(from 0deg, #ef4444, #f59e0b, #10b981, #06b6d4, #3b82f6, #8b5cf6, #ec4899, #ef4444);
+  overflow: hidden;
+}
+.dao-swatch-custom input[type="color"] {
+  position: absolute;
+  inset: -6px;
+  width: 36px;
+  height: 36px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.dao-switch {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  flex-shrink: 0;
+  padding: 0;
+}
+html.dao-dark .dao-switch {
+  background: #334155;
+}
+.dao-switch.on {
+  background: var(--primary);
+}
+.dao-switch-knob {
+  position: absolute;
+  top: 2.5px;
+  left: 2.5px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dao-switch.on .dao-switch-knob {
+  transform: translateX(14px);
+}
+
+/* =====================================================================
+   WIDGET 2: POPUP & MODAL PHƯƠNG NGUYÊN (90% COMPACT)
+   ===================================================================== */
+#fang-yuan-widget {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 940;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+  font-family: 'Be Vietnam Pro', sans-serif;
+}
+
+.fy-bubble-card {
+  pointer-events: auto;
+  width: min(292px, calc(100vw - 26px));
+  background: var(--surface-solid);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 11px 13px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(var(--primary-rgb), 0.08);
+  color: var(--text-main);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  transform-origin: bottom right;
+}
+html.dao-dark .fy-bubble-card {
+  background: #16161b;
+  border-color: rgba(255, 255, 255, 0.10);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.68);
+}
+.fy-bubble-card.minimized {
+  display: none !important;
+  opacity: 0;
+  transform: translateY(9px) scale(0.94);
+  pointer-events: none;
+}
+
+.fy-avatar-trigger {
+  pointer-events: auto;
+  width: 47px;
+  height: 47px;
+  border-radius: 50%;
+  padding: 2px;
+  background: linear-gradient(135deg, var(--primary), #f59e0b);
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22), 0 0 0 2px rgba(255, 255, 255, 0.85);
+  position: relative;
+  transition: transform 0.2s ease;
+}
+html.dao-dark .fy-avatar-trigger {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(30, 41, 59, 0.9);
+}
+.fy-avatar-trigger:hover {
+  transform: scale(1.06);
+}
+.fy-avatar-trigger img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f8fafc;
+  display: block;
+}
+.fy-avatar-dot {
+  position: absolute;
+  top: 0px;
+  right: 0px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid #ffffff;
+}
+
+#fy-detail-modal .dao-modal {
+  max-width: min(600px, 94vw);
+}
+html.dao-dark .fy-quote-banner {
+  background: rgba(245, 158, 11, 0.12) !important;
+  border-color: rgba(245, 158, 11, 0.32) !important;
+}
+html.dao-dark .fy-quote-banner #fy-modal-quote {
+  color: #fef3c7 !important;
+}
+html.dao-dark .fy-quote-banner #fy-modal-sub {
+  color: #fde68a !important;
+}
+
+@media (max-width: 640px) {
+  #dao-theme-widget { left: 11px; bottom: 12px; }
+  .dao-theme-fab { width: 38px; height: 38px; font-size: 14px; }
+  .dao-theme-panel { width: min(241px, calc(100vw - 22px)); bottom: 47px; }
+  #fang-yuan-widget { right: 11px; bottom: 12px; }
+  .fy-avatar-trigger { width: 45px; height: 45px; }
+  .fy-bubble-card { width: min(292px, calc(100vw - 66px)); padding: 11px 13px; }
+}
